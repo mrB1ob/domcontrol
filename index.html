@@ -1,0 +1,340 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ДомКонтроль</title><div id="dk26" class="viz-dotted-background">
+<div id="dkphone" aria-label="ДомКонтроль">
+<header>ДомКонтроль</header><main>Открываем кабинет…</main><nav></nav><aside hidden></aside>
+</div></div>
+<style>
+#dk26{padding:14px 0}
+#dkphone{--ink:light-dark(#142b2b,#edf6f3);--sub:light-dark(#627576,#a5bcb9);--paper:light-dark(white,#1d302f);--bg:light-dark(#f2f5f5,#122120);--edge:light-dark(#e6edeb,#304441);--sea:#075d53;--accent:light-dark(#047669,#63dfc7);--soft:light-dark(#e1f4ef,#234842);--r:20px;max-width:398px;margin:auto;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.15px;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 6px 30px #152b3022,0 0 0 1px #77878338}
+#dkphone *{box-sizing:border-box}
+#dkphone button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0;text-align:left;letter-spacing:inherit}
+#dkphone button:active{opacity:.68}
+#dkphone svg{width:20px;height:20px;stroke-width:1.85;flex:none}
+#dkphone header,#dkphone .line,#dkphone .row,#dkphone .actions,#dkphone nav,#dkphone .name{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#dkphone header{background:var(--paper);height:57px;padding:0 16px}
+#dkphone .name{font-weight:700;font-size:16px;gap:6px}
+#dkphone .name svg{color:var(--accent);stroke-width:2.4}
+#dkphone .role{font-size:12px;padding:9px 10px;background:var(--bg);border-radius:24px;display:flex;gap:6px;align-items:center}
+#dkphone .role svg{width:15px;height:15px}
+#dkphone main{padding:16px;min-height:564px}
+#dkphone h2,#dkphone h3{margin:0;color:inherit;font-weight:650;letter-spacing:-.6px}
+#dkphone h2{font-size:24px}
+#dkphone h3{font-size:17px}
+#dkphone .hero{position:relative;isolation:isolate;overflow:hidden;color:white;border-radius:var(--r);background:linear-gradient(112deg,var(--sea) 30%,#128d7e);padding:19px}
+#dkphone .sky{position:absolute;inset:0;z-index:-1;overflow:hidden;opacity:.72}
+#dkphone .sky:before{content:"";position:absolute;right:-21px;top:-35px;width:152px;height:152px;background:#aaf6da25;box-shadow:0 0 0 25px #e0fff70d,0 0 0 50px #e0fff70b;border-radius:50%}
+#dkphone .house{position:absolute;right:13px;width:59px;height:155px;top:31px;transform:skewY(-16deg);background:repeating-linear-gradient(0deg,#a4e1c4 0 4px,transparent 4px 18px),repeating-linear-gradient(90deg,#7ccab4 0 5px,#267f72 5px 13px);border-top:5px solid #d5f8dc}
+#dkphone .house:after{content:"";position:absolute;left:100%;top:-5px;height:100%;width:35px;transform-origin:top left;transform:skewY(36deg);background:repeating-linear-gradient(0deg,#428e80 0 4px,#125f5b 4px 18px);border-top:5px solid #64b49c}
+#dkphone .house.front{right:74px;top:75px;width:43px;filter:brightness(.85)}
+#dkphone .sky:after{position:absolute;inset:0;content:"";background:linear-gradient(0deg,var(--sea) 3%,transparent 65%)}
+#dkphone .sum{font-size:32px;letter-spacing:-1.3px;font-weight:650;margin:5px 0 2px}
+#dkphone .hero .line{font-size:12px;margin-top:8px}
+#dkphone .rail{height:6px;background:#ffffff42;border-radius:6px;margin-top:15px;overflow:hidden}
+#dkphone .rail div{height:100%;border-radius:6px;background:#abf4ce}
+#dkphone .group,#dkphone .actions{background:var(--paper);border-radius:var(--r);padding:0 14px;margin-top:11px}
+#dkphone .actions{gap:0;padding:12px 4px}
+#dkphone .actions button,#dkphone nav button{display:grid;justify-items:center;gap:6px;flex:1;font-size:12px}
+#dkphone .ico,#dkphone .avatar{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:var(--soft);color:var(--accent);flex:none}
+#dkphone .section{margin:20px 2px 0}
+#dkphone .link{font-weight:600;font-size:13px;color:var(--accent)}
+#dkphone .row{padding:13px 0;width:100%;font-size:14px;font-weight:600;min-height:50px}
+#dkphone .row+.row{border-top:1px solid var(--edge)}
+#dkphone .grow{flex:1;min-width:0}
+#dkphone small{display:block;color:var(--sub);font-weight:400;font-size:12px;margin-top:3px}
+#dkphone .row>svg{color:var(--sub);width:16px}
+#dkphone .warm{background:light-dark(#fff0db,#503b26);color:light-dark(#ac6008,#ffc271)}
+#dkphone .blue{background:light-dark(#e6edff,#293f5d);color:light-dark(#4169b1,#aec7ff)}
+#dkphone .end{text-align:right;font-variant-numeric:tabular-nums}
+#dkphone .good{color:var(--accent)}
+#dkphone .tag{font-size:12px;color:var(--accent);background:var(--soft);padding:4px 9px;border-radius:30px}
+#dkphone nav{background:var(--paper);border-top:1px solid var(--edge);gap:0;padding:12px 4px 15px}
+#dkphone nav button{font-size:11px;color:var(--sub);gap:4px}
+#dkphone nav button.on{color:var(--accent);font-weight:700}
+#dkphone nav .on svg{stroke-width:2.5}
+#dkphone .cta{display:block;width:100%;padding:14px;text-align:center;border-radius:14px;background:var(--sea);color:white;margin-top:14px;font-weight:600}
+#dkphone .cta.alt{background:var(--soft);color:var(--accent)}
+#dkphone aside:not([hidden]){position:absolute;inset:0;display:flex;align-items:end;background:#061b2466;z-index:3}
+#dkphone article{background:var(--bg);width:100%;padding:20px 17px 24px;border-radius:25px 25px 0 0}
+#dkphone article .line button{padding:6px}
+#dkphone label{display:block;margin:12px 0 0;color:var(--sub);font-size:13px}
+#dkphone input:not([type=checkbox]){background:var(--paper);width:100%;padding:12px;border:1px solid var(--edge);border-radius:12px;color:var(--ink);font-size:16px;margin-top:5px}
+#dkphone input[type=checkbox]{accent-color:var(--accent);width:20px;height:20px}
+#dkphone .building{height:85px;overflow:hidden;position:relative;border-radius:15px;background:linear-gradient(120deg,#bddbd4,#ebebd7);margin-top:13px}
+#dkphone .building .house{right:26%;top:18px;width:44%;filter:sepia(.55)}
+#dkphone .building .front{right:69%;top:42px}
+#dkphone .building .sky:after{display:none}
+#dkphone .building .sky{opacity:1}
+#dkphone .building .house:after{width:95px}
+@media(max-width:360px){#dkphone main{padding:12px}#dkphone .row{gap:6px;font-size:13px}#dkphone .group{padding:0 10px}#dkphone .hero{padding:15px}#dkphone .name{font-size:14px}#dkphone .house{right:-10px}#dkphone .house.front{right:45px}}
+</style>
+
+<style>
+body{margin:0;background:#e2edeb;color-scheme:light}
+#dkphone{max-width:440px}
+#dkphone main{padding-bottom:18px}
+#dkphone nav{position:sticky;bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#dkphone aside:not([hidden]){position:fixed;max-width:440px;margin:auto}
+#dkphone article{max-height:90dvh;overflow:auto;padding-bottom:calc(25px + env(safe-area-inset-bottom))}
+#dkphone textarea,#dkphone select,#dkphone input{font:16px system-ui;width:100%;padding:10px;border-radius:12px;border:1px solid var(--edge);background:white}
+#dkphone textarea{min-height:110px}
+#dkphone .grow{overflow-wrap:anywhere}
+#dkphone .row{flex-wrap:wrap}
+#dkphone input[type=checkbox]{width:22px}
+#dkphone .building{margin-bottom:14px}
+#dkphone nav button{min-height:44px}
+#dkphone .role{font-size:14px}
+#dkphone{overflow:clip}
+#paper{display:none}
+@media(max-width:480px){#dk26{padding:0}#dkphone{border-radius:0;min-height:100dvh;display:flex;flex-direction:column}#dkphone main{flex:1}}
+@media print{#dk26{display:none}#paper{display:block;font:13pt/1.6 Georgia;white-space:pre-wrap;overflow-wrap:anywhere}body{background:white}@page{margin:20mm}}
+</style>
+<div id="paper"></div>
+<script>
+function showFailure(msg){
+ const main=document.querySelector('main')
+ main.textContent=msg
+ const retry=document.createElement('button')
+ retry.className='cta';retry.textContent='Повторить';retry.onclick=()=>location.reload()
+ main.append(retry)
+}
+window.startTimer=setTimeout(()=>showFailure('Сервер долго не отвечает. Проверьте соединение.'),20000)
+window.addEventListener('error',()=>{if(window.startTimer)showFailure('Не удалось загрузить приложение.')},true)
+</script>
+<script>/**
+ * @license lucide v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const lucide={createIcons(){const icons={"house":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"building-2":[["path",{"d":"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"}],["path",{"d":"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"}],["path",{"d":"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"}],["path",{"d":"M10 6h4"}],["path",{"d":"M10 10h4"}],["path",{"d":"M10 14h4"}],["path",{"d":"M10 18h4"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"files":[["path",{"d":"M20 7h-3a2 2 0 0 1-2-2V2"}],["path",{"d":"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"}],["path",{"d":"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"}]],"user-round":[["circle",{"cx":"12","cy":"8","r":"5"}],["path",{"d":"M20 21a8 8 0 0 0-16 0"}]],"chevron-right":[["path",{"d":"m9 18 6-6-6-6"}]],"link":[["path",{"d":"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"}],["path",{"d":"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"}]],"text":[["path",{"d":"M17 6.1H3"}],["path",{"d":"M21 12.1H3"}],["path",{"d":"M15.1 18H3"}]],"chevron-down":[["path",{"d":"m6 9 6 6 6-6"}]],"droplets":[["path",{"d":"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"}],["path",{"d":"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"}]],"file-pen":[["path",{"d":"M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"banknote":[["rect",{"width":"20","height":"12","x":"2","y":"6","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"2"}],["path",{"d":"M6 12h.01M18 12h.01"}]],"edit":[["path",{"d":"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"}],["path",{"d":"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"}]],"minus":[["path",{"d":"M5 12h14"}]],"send":[["path",{"d":"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"}],["path",{"d":"m21.854 2.147-10.94 10.939"}]],"arrow-down-left":[["path",{"d":"M17 7 7 17"}],["path",{"d":"M17 17H7V7"}]],"arrow-up-right":[["path",{"d":"M7 7h10v10"}],["path",{"d":"M7 17 17 7"}]],"file-text":[["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M10 9H8"}],["path",{"d":"M16 13H8"}],["path",{"d":"M16 17H8"}]],"info":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],"undo":[["path",{"d":"M3 7v6h6"}],["path",{"d":"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"}]],"copy":[["rect",{"width":"14","height":"14","x":"8","y":"8","rx":"2","ry":"2"}],["path",{"d":"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"}]],"share":[["path",{"d":"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"}],["polyline",{"points":"16 6 12 2 8 6"}],["line",{"x1":"12","x2":"12","y1":"2","y2":"15"}]]};document.querySelectorAll("[data-lucide]").forEach(el=>{const children=icons[el.dataset.lucide];if(!children)return;let make=(n,a)=>{let x=document.createElementNS("http://www.w3.org/2000/svg",n);for(let k in a)x.setAttribute(k,a[k]);return x};let icon=make("svg",{"xmlns":"http://www.w3.org/2000/svg","width":24,"height":24,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"});icon.setAttribute("aria-hidden","true");for(let [n,a] of children)icon.append(make(n,a));el.replaceWith(icon)})}}</script>
+<script>function carry(f,month){
+ let cents=0
+ const start=new Date(f.start+'-01T12:00')
+ for(let i=0;i<2400;i++){
+ const key=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')
+ if(key>=month)break
+ cents+=Math.round((f.rates[key]??f.rent)*100)+Math.round((f.bills[key]?.total||0)*100)
+ start.setMonth(start.getMonth()+1)
+ }
+ for(const l of f.logs)if(l.type==='pay'&&l.month<month)cents-=Math.round(l.value*100)
+ return cents/100
+}
+if(typeof module!=='undefined')module.exports=carry
+</script><script>
+(()=>{
+const p=document.getElementById('dkphone'),get=t=>p.querySelector(t),modal=get('aside')
+const tabs=['Главная','Квартиры','Финансы','Документы','Профиль'],icons=['house','building-2','wallet','files','user-round'],addr=['Ленина, 24','Садовая, 12','Мира, 18'],rent=[35000,45000,40000],tenant=['Анна Смирнова','Илья Петров','Мария Орлова'],docs=['Договор найма','Акт приёма-передачи','Опись имущества','Расписка','Акт возврата квартиры']
+const ic=n=>'<i data-lucide="'+n+'" aria-hidden="true"></i>',b=(a,t,c='')=>'<button class="'+c+'" data-a="'+a+'">'+t+'</button>',mark=(n,c='')=>'<span class="ico '+c+'">'+ic(n)+'</span>',rub=v=>v.toLocaleString('ru-RU')+' ₽',group=t=>'<div class="group">'+t+'</div>',line=(t,r='')=>'<div class="line"><h2>'+t+'</h2>'+r+'</div>',section=(t,r='')=>'<div class="line section"><h3>'+t+'</h3>'+r+'</div>',sub=t=>'<small>'+t+'</small>',row=(a,n,t,d='',v='',c='')=>b(a,(n?mark(n,c):'')+'<span class="grow">'+t+(d?sub(d):'')+'</span>'+(v?'<span class="end">'+v+'</span>':ic('chevron-right')),'row'),item=(t,v)=>'<div class="row"><span>'+t+'</span><span class="end">'+v+'</span></div>',cta=(a,t,alt=false)=>b(a,t,'cta'+(alt?' alt':'')),art='<div class="sky"><div class="house"></div><div class="house front"></div></div>',hero=(t,v,d)=>'<div class="hero">'+art+t+'<div class="sum">'+v+'</div>'+d+'</div>',field=(t,v)=>'<label>'+t+'<input type="number" min="0" value="'+v+'"></label>'
+
+const init=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||''
+const tg=(event,data={})=>{
+ if(!init)return
+ if(window.TelegramWebviewProxy)return window.TelegramWebviewProxy.postEvent(event,JSON.stringify(data))
+ if(window.parent!==window)window.parent.postMessage(JSON.stringify({eventType:event,eventData:data}),'https://web.telegram.org')
+}
+tg('web_app_ready');tg('web_app_expand')
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const now=new Date(), ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),current=ym(now)
+let month=current,tab=0,id='',rev=0,D={flats:[],alerts:false},busy=false
+const money=x=>Math.round(x*100)/100
+const flat=()=>D.flats.find(f=>f.id===id)
+const sum=(list,fun)=>money(list.reduce((a,x)=>a+fun(x),0))
+const logs=(f,t)=>f.logs.filter(x=>x.month===month&&x.type===t)
+const paid=f=>sum(logs(f,'pay'),x=>x.value)
+const bill=f=>f.bills[month]?.total||0
+const due=f=>money((f.rates?.[month]??f.rent)+bill(f))
+const balance=f=>money(carry(f,month)+due(f)-paid(f))
+const short=f=>esc(f.addr)
+const draw=()=>lucide.createIcons()
+let preview=false
+let cloud,version=''
+function call(method,...args){
+ return new Promise((ok,fail)=>{
+ const timeout=setTimeout(()=>fail(Error('Telegram не ответил. Откройте приложение заново.')),9000)
+ cloud[method](...args,(err,result)=>{
+ clearTimeout(timeout)
+ if(err||result===false)fail(Error('Не удалось обратиться к хранилищу Telegram.'))
+ else ok(result)
+ })
+ })
+}
+async function api(data){
+ if(preview)return
+ if(!init){preview=true;return}
+ if(!cloud){
+ await new Promise((ok,fail)=>{
+ const script=document.createElement('script')
+ script.src='https://telegram.org/js/telegram-web-app.js'
+ script.onload=ok;script.onerror=()=>fail(Error('Не загрузился Telegram. Проверьте соединение.'))
+ document.head.append(script)
+ })
+ const sdk=window.Telegram.WebApp
+ sdk.ready();sdk.expand()
+ cloud=sdk.CloudStorage
+ }
+ const head=await call('getItem','dk_head')||''
+ if(preview)return
+ const {slot=0,count=0}=JSON.parse(head||'{}')
+ const keys=(s,n)=>Array.from({length:n},(_,i)=>'dk_'+s+'_'+i)
+ if(!data){
+ version=head
+ if(count){
+ const names=keys(slot,count),values=await call('getItems',names)
+ if(!preview)D=JSON.parse(names.map(k=>values[k]).join(''))
+ }
+ return
+ }
+ if(head!==version)throw Error('Данные изменились. Откройте приложение заново.')
+ const chunks=JSON.stringify(data).match(/[\s\S]{1,950}/gu)
+ if(chunks.length>128)throw Error('Достигнут лимит тестового хранилища.')
+ const names=keys(1-slot,chunks.length)
+ await Promise.all(names.map((k,i)=>call('setItem',k,chunks[i])))
+ const next=JSON.stringify({slot:1-slot,count:names.length,stamp:Date.now()})
+ await call('setItem','dk_head',next)
+ version=next
+ if(count)call('removeItems',keys(slot,count)).catch(()=>{})
+}
+async function commit(change){
+ if(busy)return
+ busy=true
+ const before=structuredClone(D)
+ try{change();await api(D);tg('web_app_trigger_haptic_feedback',{type:'notification',notification_type:'success'});render()}
+ catch(e){D=before;alert(e.message)}
+ finally{busy=false}
+}
+function sheet(t,html,submit,label='Сохранить'){
+ modal.hidden=false
+ modal.innerHTML='<article><div class="line"><h3>'+t+'</h3>'+b('close','Закрыть','link')+'</div><form>'+html+(submit?'<button type="submit" class="cta">'+label+'</button>':'')+'</form></article>'
+ modal.querySelectorAll('[data-a]').forEach(x=>x.type='button')
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit?.(Object.fromEntries(new FormData(e.target)))}
+ draw()
+}
+const inp=(n,t,v='',type='text',extra='')=>'<label>'+t+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+extra+'></label>'
+const num=(n,t,v,min=0)=>inp(n,t,v,'number','required step=".01" min="'+min+'"')
+const area=(n,t,v='')=>'<label>'+t+'<textarea name="'+n+'">'+esc(v)+'</textarea></label>'
+const active=()=>D.flats.filter(f=>f.start<=month)
+const list=(fs,prefix='flat:')=>group(fs.map(f=>row(prefix+f.id,'building-2',short(f),esc(f.tenant)||'Без жильца',rub(due(f))+sub(f.start>month?'С '+f.start:balance(f)>0?'Осталось '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'))).join(''))
+function render(){
+ modal.hidden=true
+ const fs=active(),total=sum(fs,x=>Math.max(0,carry(x,month)+due(x))),got=sum(fs,paid),left=sum(fs,f=>Math.max(0,balance(f))),cost=sum(fs,f=>sum(logs(f,'expense'),x=>x.value))
+ const f=flat()
+ get('header').innerHTML='<div class="name">'+ic('house')+'ДомКонтроль</div>'+b('month',new Date(month+'-01T12:00').toLocaleString('ru',{month:'long',year:'numeric'})+ic('chevron-down'),'role')
+ get('nav').innerHTML=tabs.map((t,i)=>b('tab:'+i,ic(icons[i])+t,i===tab?'on':'')).join('')
+ let summary=hero('Получено за месяц',rub(got),'<div class="rail"><div style="width:'+Math.min(100,got*100/(total||1))+'%"></div></div><div class="line"><span>Начислено '+rub(total)+'</span><span>Осталось '+rub(left)+'</span></div>')
+ let h=''
+ if(!tab){
+ const tasks=fs.filter(f=>balance(f)>0).sort((a,b)=>a.day-b.day)
+ h=summary+'<div class="actions">'+[['pay','wallet','Платёж'],['meter','droplets','Счётчики'],['doc0','file-pen','Договор'],['add','plus','Объект']].map(([a,n,t])=>b(a,mark(n)+t)).join('')+'</div>'
+ h+=!D.flats.length?'<div class="building">'+art+'</div>'+line('Первая квартира')+sub('Добавьте адрес и условия найма. Каждый месяц мы рассчитаем сумму к оплате.')+cta('add','Добавить квартиру')+cta('demo','Посмотреть на примере',true):
+ (tasks.length?section('Ожидается оплата')+group(tasks.slice(0,2).map(x=>row('pay:'+x.id,'banknote',short(x),'До '+Math.min(x.day,new Date(...month.split('-').map(Number),0).getDate())+' числа',rub(balance(x)),'warm')).join('')):'')+section('Мои квартиры',b('tab:1','Все '+D.flats.length,'link'))+list(D.flats.slice(0,3))
+ }
+ if(tab===1&&!f)h=line('Квартиры',b('add','＋ Добавить','link'))+'<div class="building">'+art+'</div>'+list(D.flats)+cta('add','Добавить квартиру')
+ if(tab===1&&f)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),b('edit','Изменить','link'))+sub(esc(f.info))+group(item('Жилец',esc(f.tenant)||'—')+item('Наём до '+f.day+' числа',rub(due(f)-bill(f)))+item('Входящий баланс',rub(carry(f,month)))+item('Полученный залог',rub(f.deposit)))+(f.start<=month?group(row('pay:'+id,'wallet','Платежи','Получено '+rub(paid(f)),balance(f)<0?'Аванс '+rub(-balance(f)):rub(balance(f))+' к оплате')+row('meter:'+id,'droplets','Коммунальные услуги','За месяц',rub(bill(f)))+row('expense:'+id,'minus','Записать расход')+row('message','send','Сообщение жильцу')):'')+cta('docs','Создать документ')+cta('remove','Удалить квартиру',true)
+ if(tab===2)h=summary+group(item('Расходы',rub(cost))+item('После расходов',rub(money(got-cost))))+cta('pay','Внести платёж')+cta('expense','Записать расход',true)+section('Операции за месяц')+group(fs.map(x=>x.logs.filter(l=>l.month===month).map(l=>row('undo:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',short(x),esc(l.note)||l.date,(l.type==='pay'?'+':'−')+rub(l.value))).join('')).join('')||item('Операций пока нет',''))
+ if(tab===3)h=line('Документы')+sub('Заполните шаблон и сохраните через печать в PDF.')+group(docs.map((d,i)=>row('doc'+i,'file-text',d,'','PDF')).join(''))+section('Перед подписанием')+sub('Это базовые заготовки. Проверьте условия и дополните текст вместе с юристом.')
+ if(tab===4)h=line('Профиль')+group(item('Роль','Собственник')+item('Квартиры',D.flats.length))+section('Хранение данных')+group(item('Режим',preview?'Без сохранения':'Telegram CloudStorage'))+sub('Тестовая версия. Используйте вымышленные данные. Напоминания пока недоступны.')+(D.demo?cta('clear','Убрать демоданные',true):'')
+ get('main').innerHTML=(preview?sub('Демонстрация без сохранения'):'')+(D.demo?b('clear','Демо · убрать примеры','link')+'<br><br>':'')+h
+ draw()
+}
+const fresh=()=>({id:crypto.randomUUID(),start:month,logs:[],bills:{},rates:{},day:15,deposit:0})
+function edit(x=fresh()){
+ sheet('Данные квартиры',inp('addr','Адрес',x.addr,'text','required')+inp('info','Комнаты, площадь, этаж',x.info)+inp('tenant','ФИО жильца',x.tenant)+num('rent','Наём в месяц, ₽',x.rent)+inp('day','День оплаты',x.day,'number','min=1 max=31 required')+num('deposit','Полученный залог, ₽',x.deposit)+area('inventory','Имущество',x.inventory)+inp('url','Ссылка Авито',x.url)+sub('Учёт с '+x.start+'. Ставка меняется с выбранного месяца.'),v=>{
+ if(!v.addr.trim()||month<x.start||month<current&&D.flats.includes(x))return alert('Укажите адрес. Менять условия можно с текущего месяца.')
+ if(v.url&&D.flats.some(f=>f.id!==x.id&&f.url?.split('?')[0]===v.url.split('?')[0]))return alert('Эта ссылка уже добавлена')
+ commit(()=>{
+ if(!D.flats.includes(x))D.flats.push(x)
+ for(let m=x.start;m<month;){x.rates[m]??=x.rent;const d=new Date(m+'-01T12:00');d.setMonth(d.getMonth()+1);m=ym(d)}
+ Object.assign(x,v,{rent:+v.rent,deposit:+v.deposit,day:+v.day})
+ x.rates[month]=x.rent;tab=1;id=x.id
+ })
+ })
+}
+function meter(f){
+ const prev=Object.keys(f.bills).filter(m=>m<month).sort().pop()
+ const old=f.bills[month]||{},base=f.bills[prev]||{}
+ const services=['Холодная вода, м³','Горячая вода, м³','Электричество, кВт·ч']
+ const html=services.map((t,i)=>section(t)+'<div class="line">'+num('a'+i,'Было',old['a'+i]??base['b'+i]??0)+num('b'+i,'Стало',old['b'+i]??base['b'+i]??0)+num('r'+i,'Тариф, ₽',old['r'+i]??base['r'+i]??0)+'</div>').join('')
+ sheet('ЖКУ · '+month,html+num('extra','Фиксированные услуги, ₽',old.extra??0)+'<h3 id="calc"></h3>',v=>{
+ const data=calc(v)
+ if(data)commit(()=>f.bills[month]=data)
+ })
+ function calc(v){
+ const delta=services.map((n,i)=>+v['b'+i]-v['a'+i])
+ const parts=delta.map((d,i)=>money(d*v['r'+i]))
+ const total=money(sum(parts,x=>x)+Number(v.extra))
+ const ok=delta.every(x=>x>=0)
+ get('#calc').textContent=ok?'Итого '+rub(total):'Показания меньше предыдущих'
+ return ok?{...v,parts,total}:null
+ }
+ const form=get('form');form.oninput=()=>calc(Object.fromEntries(new FormData(form)));form.oninput()
+}
+function doc(f,k){
+ const date=now.toLocaleDateString('ru-RU')
+ const body=[
+ 'Наймодатель предоставляет нанимателю квартиру для проживания. Срок найма с __________ по __________. Плата '+rub(due(f)-bill(f))+' в месяц до '+f.day+' числа. Порядок оплаты ЖКУ __________________. Обеспечительный платёж и условия возврата __________________. Порядок передачи и возврата квартиры __________________.',
+ 'Квартира передана в следующем состоянии __________________. Недостатки __________________. Показания счётчиков __________________. Комплекты ключей ____.',
+ f.inventory||'Предмет, количество, состояние __________________',
+ 'Получены денежные средства в размере __________ рублей за __________. Дата фактического получения __________.',
+ 'Наниматель возвратил квартиру. Состояние __________________. Ключи _____. Показания __________________. Взаиморасчёты и возврат залога __________________.'
+ ][k]
+ const nl=String.fromCharCode(10)
+ const text=[docs[k],date,'Адрес: '+f.addr,'Наймодатель: __________________','Наниматель: '+(f.tenant||'__________________'),body,'Реквизиты сторон __________________','Подписи __________________   __________________'].join(nl+nl)
+ sheet(docs[k],area('body','Редактируемая заготовка · проверьте перед печатью',text)+sub('В окне печати выберите «Сохранить как PDF». Текст не сохраняется на сервере.'),v=>{document.getElementById('paper').textContent=v.body;window.print()},'Печать / PDF')
+ get('textarea').style.height='42dvh'
+}
+function action(a){
+ const [cmd,key]=a.split(':'),f=key?D.flats.find(x=>x.id===key):flat()
+ if(cmd==='close'){modal.hidden=true;return}
+ if(cmd==='tab'){tab=+key;id='';return render()}
+ if(cmd==='flat'){tab=1;id=key;return render()}
+ if(cmd==='month')return sheet('Расчётный месяц',inp('m','Месяц',month,'month','min="2000-01" max="2100-12" required'),v=>{month=v.m;render()},'Выбрать')
+ 
+ if(cmd==='demo')return commit(()=>{
+ D.demo=true;D.flats=addr.map((addr,i)=>({...fresh(),addr,tenant:tenant[i],info:'2 комнаты · 54 м²',rent:rent[i],deposit:rent[i],demo:true,logs:i?[{id:crypto.randomUUID(),type:'pay',month,value:rent[i],date:'Пример'}]:[]}))
+ })
+ if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Будет удалена вся история этой квартиры.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:x!==f);if(cmd==='clear')D.demo=false;id=''}),'Удалить')
+ if(cmd==='edit')return edit(f)
+ if(cmd==='add')return sheet('Добавить квартиру',cta('manual','Заполнить вручную',true)+section('Из объявления Авито')+inp('url','Ссылка для сохранения')+area('text','Вставьте текст объявления для заполнения полей'),v=>{
+ const t=v.text
+ const x=fresh()
+ x.url=v.url
+ x.addr=t.match(/(?:адрес|расположение)\s*:?\s*([^\r\n]+)/i)?.[1]
+ x.rent=t.match(/([\d ]+)\s*₽/)?.[1].replaceAll(' ','')
+ x.info=t.match(/\d+[- ]?к[^\r\n]*/i)?.[0]
+ x.inventory=['холодильник','телевизор','диван','шкаф','кондиционер','стиральная машина'].filter(n=>t.toLowerCase().includes(n)).join(', ')
+ edit(x)
+ },'Проверить данные')
+ if(cmd==='manual')return edit()
+ if(cmd==='docs'){tab=3;id='';return render()}
+ if(cmd==='undo')return sheet('Отменить операцию?',sub('Сумма будет исключена из расчёта.'),()=>commit(()=>D.flats.forEach(x=>x.logs=x.logs.filter(l=>l.id!==key))),'Отменить операцию')
+ if(cmd==='message'){
+ const text=['Здравствуйте! '+month,'Квартира: '+f.addr,'Наём: '+rub(due(f)-bill(f)),'ЖКУ: '+rub(bill(f)),'С прошлого месяца: '+rub(carry(f,month)),'Получено: '+rub(paid(f)),balance(f)>=0?'К оплате: '+rub(balance(f)):'Переплата: '+rub(-balance(f))].join(String.fromCharCode(10))
+ sheet('Сообщение жильцу',area('msg','Проверьте текст',text)+cta('copy','Скопировать')+(navigator.share?cta('share','Поделиться',true):''));get('textarea').style.height='190px';return
+ }
+ if(cmd==='copy'||cmd==='share'){
+ const el=get('textarea')
+ if(cmd==='share')return navigator.share({text:el.value}).catch(()=>{})
+ el.select();document.execCommand('copy')?get('[data-a="copy"]').textContent='Скопировано':alert('Скопируйте выделенный текст');return
+ }
+ if(!key)return sheet('Выберите квартиру',active().length?list(active(),cmd+':'):cta('add','Добавить квартиру'))
+ if(cmd==='meter')return meter(f)
+ if(cmd.startsWith('doc'))return doc(f,+cmd.slice(3))
+ const income=cmd==='pay'
+ sheet(income?'Получен платёж':'Новый расход',sub(short(f)+' · '+month)+num('value','Сумма, ₽',income?Math.max(0,balance(f)):'',0.01)+inp('note','Комментарий'),v=>commit(()=>f.logs.push({...v,value:+v.value,month,type:cmd,date:now.toLocaleDateString('ru'),id:crypto.randomUUID()})))
+}
+p.onclick=e=>{const el=e.target.closest('button[data-a]');if(el&&!busy)action(el.dataset.a);else if(e.target===modal)modal.hidden=true}
+p.onchange=e=>{if(e.target.type==='checkbox')commit(()=>D.alerts=e.target.checked)}
+function offerDemo(){
+ get('main').insertAdjacentHTML('beforeend',cta('offline','Открыть демо без сохранения',true))
+ get('[data-a="offline"]').onclick=event=>{
+  event.stopPropagation()
+  preview=true
+  clearTimeout(window.startTimer);window.startTimer=null
+  action('demo')
+ }
+}
+offerDemo()
+api().then(()=>{if(!preview)render()}).catch(e=>{if(!preview){showFailure(e.message);offerDemo()}}).finally(()=>{clearTimeout(window.startTimer);window.startTimer=null})
+})()
+
+</script></html>
+

@@ -269,7 +269,7 @@ async function commit(change){
  const btn=get('form button[type=submit]')
  const label=btn?.textContent
  if(btn){btn.disabled=true;btn.textContent='Сохраняем…'}
- try{change();await api(D);if(!preview&&!cloudMode)savedAt=Date.now();tg('web_app_trigger_haptic_feedback',{type:'notification',notification_type:'success'});render()}
+ try{change();await api(D);if(!preview&&!cloudMode)savedAt=Date.now();tg('web_app_trigger_haptic_feedback',{type:'notification',notification_type:'success'});render();return true}
  catch(e){D=before;id=oldId;tab=oldTab;render();alert(e.message)}
  finally{busy=false;if(btn){btn.disabled=false;btn.textContent=label}}
 }
@@ -285,6 +285,61 @@ const num=(n,t,v,min=0)=>inp(n,t,v,'number','required inputmode="decimal" step="
 const area=(n,t,v='')=>'<label>'+t+'<textarea name="'+n+'">'+esc(v)+'</textarea></label>'
 const active=()=>D.flats.filter(f=>f.start<=month)
 const list=(fs,prefix='flat:')=>group(fs.map(f=>row(prefix+f.id,'building-2',short(f),esc(f.tenant)||'Без жильца',rub(due(f))+sub(f.start>month?'С '+f.start:balance(f)>0?'Осталось '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'))).join(''))
+function paymentCalendar(f){
+ const cents=n=>Math.round(Number(n)*100)
+ const payments=new Map()
+ for(const l of f.logs)if(l.type==='pay')payments.set(l.month,(payments.get(l.month)||0)+cents(l.value))
+ const paid=[]
+ let net=0
+ const date=new Date(f.start+'-01T00:00:00Z')
+ const end=Math.max(new Date().getUTCFullYear()+10,date.getUTCFullYear()+1,...Array.from(payments.keys(),m=>Number(m.slice(0,4))+1))
+ while(date.getUTCFullYear()<=end && date.getUTCFullYear()<=2101){
+  const key=date.toISOString().slice(0,7)
+  const amount=cents(f.rates[key]??f.rent)+cents(f.bills[key]?.total||0)
+  const received=payments.get(key)||0
+  // A settled month stays quiet even if there is an unrelated older debt.
+  net+=amount-received
+  if(net<=0||received>=amount)paid.push(key)
+  date.setUTCMonth(date.getUTCMonth()+1)
+ }
+ return {id:f.id,day:Number(f.day),start:f.start,paid}
+}
+if(typeof module!=='undefined')module.exports=paymentCalendar
+
+let syncSerial=0
+let syncTask,lastStamp
+function syncPayments(){
+ if(syncTask&&savedAt===lastStamp)return syncTask
+ lastStamp=savedAt
+ syncTask=pushStatus().then(ok=>{
+ if(!ok)syncTask=null
+ return ok
+ })
+ return syncTask
+}
+async function pushStatus(){
+ if(!cloudMode||preview||!savedAt||!D.syncEnabled)return
+ const serial=++syncSerial
+ const status=t=>{if(serial===syncSerial&&get('#syncStatus'))get('#syncStatus').textContent=t}
+ const host=new URLSearchParams(location.search).get('bridge')
+ if(!/^[a-z0-9-]{5,60}$/.test(host||''))return status('Для связи с ботом откройте приложение через новый /start')
+ status('Передаём статусы оплаты…')
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12500)
+ try{
+ const b64=a=>btoa(Array.from(new Uint8Array(a),x=>String.fromCharCode(x)).join(''))
+ const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const nonce=crypto.randomUUID()
+ const packet={nonce,stamp:savedAt,init,rows:D.flats.filter(f=>f.syncReminder&&!f.demo).map(paymentCalendar)}
+ const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])
+ const pub=await crypto.subtle.importKey('jwk',{"kty":"RSA","n":"9WDA87-BWnjNhTjXvEOn2b997SXGf0Xn-c0D5EqFPkXh1kQebEhB7gj1tFyHv6xJTXxc2uRrpaUMbQ1Y7IOcM5YnzQkZ7vOm6Sruj5De4aAonO6W3gP0SyD33-3RTKACK02QfiibVgC0NbCJY78u2EwTvp80urJH5WZZHq72lE-2Om_KiLlQLPF7oZQOo7F-d_9_xM0n2_kMOqTQelWEdQ94ercqPEEuDtYpC3qM7dtWULNvWWq3uoNSdmkKeAICJI5xHeNDVXQERusZ4i76G7RKjzYTI7TNH6XeCUUyVfU_GZbrwNTQEak_oc2IwpuQMnpOEe-2Au0FFrbCwswEeQ","e":"AQAB"},{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt'])
+ const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(packet)))
+ const k=await crypto.subtle.encrypt('RSA-OAEP',pub,raw)
+ const r=await fetch('https://'+host+'.app.lhr.life/sync',{method:'POST',signal:controller.signal,body:JSON.stringify([k,iv,enc].map(b64))})
+ if(!r.ok||await r.text()!==nonce)throw Error()
+ status('Бот получил статусы оплаты ✓');return true
+ }catch{status('Бот не получил обновление · откройте через /start')}finally{clearTimeout(timer)}
+}
+
 function render(){
  modal.hidden=true
  const fs=active(),total=sum(fs,x=>Math.max(0,carry(x,month)+due(x))),got=sum(fs,paid),left=sum(fs,f=>Math.max(0,balance(f))),cost=sum(fs,f=>sum(logs(f,'expense'),x=>x.value))
@@ -306,8 +361,12 @@ function render(){
  if(tab===4)h=line('Профиль')+group(item('Роль','Собственник')+item('Квартиры',D.flats.length))+section('Хранение данных')+group(item('Режим',preview?'Без сохранения':'Telegram CloudStorage'))+sub('Тестовая версия. Используйте вымышленные данные.')+(D.demo?cta('clear','Убрать демоданные',true):'')
  const switcher='<div class="period">'+b('prev','‹ Назад')+b('month',new Date(month+'-01T12:00').toLocaleString('ru',{month:'long',year:'numeric'}))+b('next','Вперёд ›')+'</div>'
  if(tab===2)h=switcher+h
- if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.2')
+ if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.3')
  get('main').innerHTML=(D.demo?b('clear','Демо · убрать примеры','link')+'<br><br>':'')+h
+ if(D.syncEnabled&&cloudMode){
+ get('main').insertAdjacentHTML('beforeend','<small id="syncStatus" role="status"></small>')
+ if(typeof syncPayments==='function')syncPayments().then(ok=>{if(ok&&get('#syncStatus'))get('#syncStatus').textContent='Бот получил статусы оплаты ✓'})
+ }
  draw()
 }
 const fresh=()=>({id:crypto.randomUUID(),start:month,logs:[],bills:{},rates:{},day:15,deposit:0})
@@ -349,11 +408,16 @@ function telegramLink(payload){
  else location.href=url
 }
 function schedule(f){
- sheet('Напоминания',sub(short(f))+inp('label','Название для бота · до 12 символов','Квартира '+(D.flats.indexOf(f)+1),'text','maxlength="12" required')+inp('day','День оплаты',f.day,'number','min="1" max="31" required')+group(item('Когда','За 3 дня и в день оплаты')+item('Время','10:00 МСК'))+sub('Бот получит название, день и код объекта. Подтвердите расписание в чате. Оплата и удаление квартиры не отменяют его автоматически.')+cta('manage','Мои напоминания в боте',true),v=>{
+ if(preview||f.demo||!cloudMode)return sheet('Напоминания',sub('Настройка доступна для своих квартир в Telegram. Демоквартиры не отправляют уведомлений.'))
+ if(!new URLSearchParams(location.search).has('bridge'))return sheet('Напоминания',sub('Отправьте боту /start и откройте приложение из ответа.'))
+ sheet('Напоминания',sub(short(f))+inp('label','Название для бота · до 12 символов','Квартира '+(D.flats.indexOf(f)+1),'text','maxlength="12" required')+inp('day','День оплаты',f.day,'number','min="1" max="31" required')+group(item('Когда','За 3 дня и в день оплаты')+item('Время','10:00 МСК'))+sub('Бот получит название, код, день и статусы оплаты по месяцам. Без сумм и адресов. После полной оплаты напоминания за этот месяц прекращаются. Для работы нужен включённый ПК.')+cta('manage','Мои напоминания в боте',true),async v=>{
  const label=v.label.trim()
  if(!label||new TextEncoder().encode(label).length>30)return alert('Укажите короткое название')
  const encoded=btoa(String.fromCharCode(...new TextEncoder().encode(label))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
- telegramLink('r_'+f.id.replaceAll('-','').slice(0,10)+'_'+Number(v.day)+'_'+encoded)
+ if(!await commit(()=>{D.syncEnabled=true;f.syncReminder=true}))return
+ if(!await syncPayments())return sheet('Нет связи с ботом',sub('Запустите бота на ПК и откройте приложение через новый /start.'))
+ sheet('Подтвердите в чате',sub('Статус оплаты передан. Подтвердите расписание в Telegram.')+cta('launchSchedule','Перейти в Telegram'))
+ get('[data-a="launchSchedule"]').onclick=e=>{e.stopPropagation();telegramLink('r_'+f.id.replaceAll('-','').slice(0,10)+'_'+Number(v.day)+'_'+encoded)}
  },'Настроить в Telegram')
 }
 let pdfReady
@@ -453,7 +517,7 @@ function action(a){
  if(cmd==='demo')return commit(()=>{
  D.demo=true;D.flats=addr.map((addr,i)=>({...fresh(),addr,tenant:tenant[i],info:'2 комнаты · 54 м²',rent:rent[i],deposit:rent[i],demo:true,logs:i?[{id:crypto.randomUUID(),type:'pay',month,value:rent[i],date:'Пример'}]:[]}))
  })
- if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. Напоминания нужно отключить отдельно в боте.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:x!==f);if(cmd==='clear')D.demo=false;id=''}),'Удалить')
+ if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. После синхронизации напоминания прекратятся.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:x!==f);if(cmd==='clear')D.demo=false;id=''}),'Удалить')
  if(cmd==='edit')return edit(f)
  if(cmd==='add')return sheet('Добавить квартиру',cta('manual','Заполнить вручную',true)+section('Из объявления Авито')+inp('url','Ссылка для сохранения')+area('text','Вставьте текст объявления для заполнения полей'),v=>{
  const t=v.text

@@ -65,6 +65,40 @@
 #dkphone .building .sky{opacity:1}
 #dkphone .building .house:after{width:95px}
 @media(max-width:360px){#dkphone main{padding:12px}#dkphone .row{gap:6px;font-size:13px}#dkphone .group{padding:0 10px}#dkphone .hero{padding:15px}#dkphone .name{font-size:14px}#dkphone .house{right:-10px}#dkphone .house.front{right:45px}}
+#dkphone .unitCard{display:block;width:100%;margin-top:16px;background:white;border-radius:20px;overflow:hidden;box-shadow:0 3px 14px #123b3210}
+#dkphone .facade,#dkphone .cover{display:block;position:relative;isolation:isolate;overflow:hidden;height:155px;background:linear-gradient(125deg,#94d9cf,#fbefd5)}
+#dkphone .cover{height:193px}
+#dkphone .scene1{background:linear-gradient(120deg,#c5daf8,#f5e1d5)}
+#dkphone .scene2{background:linear-gradient(120deg,#f8d7bd,#f8efda)}
+#dkphone .facade .house,#dkphone .cover .house{width:125px;right:26%;top:24px;height:215px}
+#dkphone .facade .front,#dkphone .cover .front{right:60%;top:85px;width:75px}
+#dkphone .facade .house:after{width:90px}
+#dkphone .facade .sky,#dkphone .cover .sky{opacity:1}
+#dkphone .facade .sky:after{background:linear-gradient(0deg,#15433833,transparent 55%)}
+#dkphone .scene1 .sky{filter:hue-rotate(43deg) saturate(.72)}
+#dkphone .scene2 .sky{filter:sepia(.9)}
+#dkphone .flag,#dkphone .photoBtn{position:absolute;background:white;color:#17594d;border-radius:18px;padding:8px 13px;font-weight:600;font-size:12px;left:12px;top:12px}
+#dkphone .photoBtn{top:auto;bottom:12px;display:flex;gap:7px;align-items:center;min-height:44px}
+#dkphone [data-photo] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dkphone .caption{padding:15px;font-weight:650;font-size:16px}
+#dkphone .welcome .hero{padding-block:30px}
+#dkphone .welcome .sum{font-size:27px}
+#dkphone .graph{margin:12px 0;background:white;border-radius:20px;padding:16px 14px 0}
+#dkphone .columns{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+#dkphone .bucket{text-align:center;border-radius:10px;font-size:12px;padding:7px 0;color:#516865}
+#dkphone .bucket.picked{background:#e5f4ed;color:#085b4c;font-weight:650}
+#dkphone .plot{height:94px;display:flex;align-items:end;justify-content:center;gap:3px;border-bottom:1px solid #d5e6e1;margin-bottom:6px}
+#dkphone .plot i{display:block;width:24%;background:#108572;border-radius:5px 5px 0 0}
+#dkphone .plot i+i{background:#ed9962}
+#dkphone .legend{margin-top:14px;font-size:12px;color:#516865;border-bottom:1px solid #eff2f1;padding-bottom:12px}
+#dkphone .legend strong{display:block;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+#dkphone .legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#108572;margin-right:5px}
+#dkphone .legend span+span:before{background:#ed9962}
+@media(prefers-reduced-motion:no-preference){
+#dkphone article{animation:dkSheet .18s ease-out}
+#dkphone button{transition:opacity .15s,background-color .15s}
+@keyframes dkSheet{from{transform:translateY(14px);opacity:.65}to{transform:none;opacity:1}}
+}
 </style>
 
 <style>
@@ -150,7 +184,7 @@ window.addEventListener('error',()=>{if(window.startTimer)showFailure('Не уд
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const lucide={createIcons(){const icons={"bell":[["path",{"d":"M10.268 21a2 2 0 0 0 3.464 0"}],["path",{"d":"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"}]],"calendar-days":[["path",{"d":"M8 2v4"}],["path",{"d":"M16 2v4"}],["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M3 10h18"}],["path",{"d":"M8 14h.01"}],["path",{"d":"M12 14h.01"}],["path",{"d":"M16 14h.01"}],["path",{"d":"M8 18h.01"}],["path",{"d":"M12 18h.01"}],["path",{"d":"M16 18h.01"}]],"house":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"building-2":[["path",{"d":"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"}],["path",{"d":"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"}],["path",{"d":"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"}],["path",{"d":"M10 6h4"}],["path",{"d":"M10 10h4"}],["path",{"d":"M10 14h4"}],["path",{"d":"M10 18h4"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"files":[["path",{"d":"M20 7h-3a2 2 0 0 1-2-2V2"}],["path",{"d":"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"}],["path",{"d":"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"}]],"user-round":[["circle",{"cx":"12","cy":"8","r":"5"}],["path",{"d":"M20 21a8 8 0 0 0-16 0"}]],"chevron-right":[["path",{"d":"m9 18 6-6-6-6"}]],"link":[["path",{"d":"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"}],["path",{"d":"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"}]],"text":[["path",{"d":"M17 6.1H3"}],["path",{"d":"M21 12.1H3"}],["path",{"d":"M15.1 18H3"}]],"chevron-down":[["path",{"d":"m6 9 6 6 6-6"}]],"droplets":[["path",{"d":"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"}],["path",{"d":"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"}]],"file-pen":[["path",{"d":"M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"banknote":[["rect",{"width":"20","height":"12","x":"2","y":"6","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"2"}],["path",{"d":"M6 12h.01M18 12h.01"}]],"edit":[["path",{"d":"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"}],["path",{"d":"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"}]],"minus":[["path",{"d":"M5 12h14"}]],"send":[["path",{"d":"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"}],["path",{"d":"m21.854 2.147-10.94 10.939"}]],"arrow-down-left":[["path",{"d":"M17 7 7 17"}],["path",{"d":"M17 17H7V7"}]],"arrow-up-right":[["path",{"d":"M7 7h10v10"}],["path",{"d":"M7 17 17 7"}]],"file-text":[["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M10 9H8"}],["path",{"d":"M16 13H8"}],["path",{"d":"M16 17H8"}]],"info":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],"undo":[["path",{"d":"M3 7v6h6"}],["path",{"d":"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"}]],"copy":[["rect",{"width":"14","height":"14","x":"8","y":"8","rx":"2","ry":"2"}],["path",{"d":"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"}]],"share":[["path",{"d":"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"}],["polyline",{"points":"16 6 12 2 8 6"}],["line",{"x1":"12","x2":"12","y1":"2","y2":"15"}]]};document.querySelectorAll("[data-lucide]").forEach(el=>{const children=icons[el.dataset.lucide];if(!children)return;let make=(n,a)=>{let x=document.createElementNS("http://www.w3.org/2000/svg",n);for(let k in a)x.setAttribute(k,a[k]);return x};let icon=make("svg",{"xmlns":"http://www.w3.org/2000/svg","width":24,"height":24,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"});icon.setAttribute("aria-hidden","true");for(let [n,a] of children)icon.append(make(n,a));el.replaceWith(icon)})}}</script>
+const lucide={createIcons(){const icons={camera:[["path",{"d":"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"}],["circle",{"cx":"12","cy":"13","r":"3"}]],"bell":[["path",{"d":"M10.268 21a2 2 0 0 0 3.464 0"}],["path",{"d":"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"}]],"calendar-days":[["path",{"d":"M8 2v4"}],["path",{"d":"M16 2v4"}],["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M3 10h18"}],["path",{"d":"M8 14h.01"}],["path",{"d":"M12 14h.01"}],["path",{"d":"M16 14h.01"}],["path",{"d":"M8 18h.01"}],["path",{"d":"M12 18h.01"}],["path",{"d":"M16 18h.01"}]],"house":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"building-2":[["path",{"d":"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"}],["path",{"d":"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"}],["path",{"d":"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"}],["path",{"d":"M10 6h4"}],["path",{"d":"M10 10h4"}],["path",{"d":"M10 14h4"}],["path",{"d":"M10 18h4"}]],"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"files":[["path",{"d":"M20 7h-3a2 2 0 0 1-2-2V2"}],["path",{"d":"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"}],["path",{"d":"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"}]],"user-round":[["circle",{"cx":"12","cy":"8","r":"5"}],["path",{"d":"M20 21a8 8 0 0 0-16 0"}]],"chevron-right":[["path",{"d":"m9 18 6-6-6-6"}]],"link":[["path",{"d":"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"}],["path",{"d":"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"}]],"text":[["path",{"d":"M17 6.1H3"}],["path",{"d":"M21 12.1H3"}],["path",{"d":"M15.1 18H3"}]],"chevron-down":[["path",{"d":"m6 9 6 6 6-6"}]],"droplets":[["path",{"d":"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"}],["path",{"d":"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"}]],"file-pen":[["path",{"d":"M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"banknote":[["rect",{"width":"20","height":"12","x":"2","y":"6","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"2"}],["path",{"d":"M6 12h.01M18 12h.01"}]],"edit":[["path",{"d":"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"}],["path",{"d":"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"}]],"minus":[["path",{"d":"M5 12h14"}]],"send":[["path",{"d":"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"}],["path",{"d":"m21.854 2.147-10.94 10.939"}]],"arrow-down-left":[["path",{"d":"M17 7 7 17"}],["path",{"d":"M17 17H7V7"}]],"arrow-up-right":[["path",{"d":"M7 7h10v10"}],["path",{"d":"M7 17 17 7"}]],"file-text":[["path",{"d":"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"}],["path",{"d":"M14 2v4a2 2 0 0 0 2 2h4"}],["path",{"d":"M10 9H8"}],["path",{"d":"M16 13H8"}],["path",{"d":"M16 17H8"}]],"info":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],"undo":[["path",{"d":"M3 7v6h6"}],["path",{"d":"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"}]],"copy":[["rect",{"width":"14","height":"14","x":"8","y":"8","rx":"2","ry":"2"}],["path",{"d":"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"}]],"share":[["path",{"d":"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"}],["polyline",{"points":"16 6 12 2 8 6"}],["line",{"x1":"12","x2":"12","y1":"2","y2":"15"}]]};document.querySelectorAll("[data-lucide]").forEach(el=>{const children=icons[el.dataset.lucide];if(!children)return;let make=(n,a)=>{let x=document.createElementNS("http://www.w3.org/2000/svg",n);for(let k in a)x.setAttribute(k,a[k]);return x};let icon=make("svg",{"xmlns":"http://www.w3.org/2000/svg","width":24,"height":24,"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"});icon.setAttribute("aria-hidden","true");for(let [n,a] of children)icon.append(make(n,a));el.replaceWith(icon)})}}</script>
 <script>function carry(f,month){
  let cents=0
  const start=new Date(f.start+'-01T12:00')
@@ -282,8 +316,23 @@ async function commit(change){
  catch(e){D=before;id=oldId;tab=oldTab;render();alert(e.message)}
  finally{busy=false;if(btn){btn.disabled=false;btn.textContent=label}}
 }
+let backReady=false
+function refreshBack(){
+ const back=window.Telegram?.WebApp?.BackButton
+ if(!back)return
+ if(!backReady){
+ back.onClick(()=>{
+ if(busy)return
+ if(!modal.hidden)action('close')
+ else if(tab===1&&id)action('tab:1')
+ else action('tab:0')
+ })
+ backReady=true
+ }
+ if(tab||!modal.hidden)back.show();else back.hide()
+}
 function sheet(t,html,submit,label='Сохранить'){
- modal.hidden=false
+ modal.hidden=false;refreshBack()
  modal.innerHTML='<article><div class="line"><h3>'+t+'</h3>'+b('close','Закрыть','link')+'</div><form>'+html+(submit?'<button type="submit" class="cta">'+label+'</button>':'')+'</form></article>'
  modal.querySelectorAll('[data-a]').forEach(x=>x.type='button')
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit?.(Object.fromEntries(new FormData(e.target)))}
@@ -316,7 +365,7 @@ function finance(){
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
  const history=group(entries.map(({f,l})=>row('operation:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',esc(l.note)||short(f),(l.note?short(f)+' · ':'')+esc(l.date),(l.type==='pay'?'+':'−')+rub(l.value),l.type==='pay'?'':'warm')).join('')||item('Нет операций',''))
- return filter+stats+control+(chosen?'':group(item('Осталось получить',rub(waiting))+(credit?item('Авансы жильцов',rub(credit)):'')))+flats+section('История операций',sub(entries.length))+filters+history
+ return filter+stats+control+(chosen?'':group(item('Осталось получить',rub(waiting))+(credit?item('Авансы жильцов',rub(credit)):'')))+trend(chosen)+flats+section('История операций',sub(entries.length))+filters+history
 }
 function editEntry(key){
  const obj=D.flats.find(f=>f.logs.some(x=>x.id===key))
@@ -401,9 +450,10 @@ function render(){
  h+=!units().length?'<div class="building">'+art+'</div>'+line('Первая квартира')+sub('Добавьте адрес и условия найма. Каждый месяц мы рассчитаем сумму к оплате.')+cta('add','Добавить квартиру')+cta('demo','Посмотреть на примере',true):
  (tasks.length?section('Ожидается оплата')+group(tasks.map(x=>row('pay:'+x.id,'banknote',short(x),deadline(x),rub(balance(x)),deadline(x).startsWith('Просрочено')?'overdue':'warm')).join('')):'')+section('Мои квартиры',b('tab:1','Все '+units().length,'link'))+list(units().slice(0,3))
  }
- if(tab===1&&!f)h=line('Квартиры',b('add','＋ Добавить','link'))+'<div class="building">'+art+'</div>'+list(units())+cta('add','Добавить квартиру')
- if(tab===1&&f&&!f.departure)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),b('edit','Изменить','link'))+sub(esc(f.info))+group(item('Жилец',esc(f.tenant)||'—')+item('Наём до '+f.day+' числа',rub(money(due(f)-bill(f))))+item('Полученный залог',rub(f.deposit)))+(f.start<=month?details(f)+group(row('pay:'+id,'wallet','Внести платёж')+row('meter:'+id,'droplets','Коммунальные услуги','За месяц',rub(bill(f)))+row('expense:'+id,'minus','Записать расход')+row('focus:'+id,'wallet','Финансы квартиры','Платежи и расходы')+row('schedule:'+id,'bell','Напоминания','Настроить в Telegram')+row('message','send','Сообщение жильцу')):'')+cta('docs','Создать документ')+summaryLease(f)+historyBlock(f)+cta('remove','Удалить квартиру',true)
- if(tab===1&&f&&f.departure)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),'<span class="tag">Свободна</span>')+cta('arrive','Заселить нового жильца')+summaryLease(f)+cta('doc4:'+f.id,'Акт возврата квартиры',true)+historyBlock(f)+cta('restore','Отменить выезд',true)+cta('remove','Удалить квартиру',true)
+ if(!tab&&!units().length)h=welcome()
+ if(tab===1&&!f)h=gallery()
+ if(tab===1&&f&&!f.departure)h=b('tab:1','‹ Все квартиры','link')+cover(f)+section(short(f),b('edit','Изменить','link'))+sub(esc(f.info))+group(item('Жилец',esc(f.tenant)||'—')+item('Наём до '+f.day+' числа',rub(money(due(f)-bill(f))))+item('Полученный залог',rub(f.deposit)))+(f.start<=month?details(f)+group(row('pay:'+id,'wallet','Внести платёж')+row('meter:'+id,'droplets','Коммунальные услуги','За месяц',rub(bill(f)))+row('expense:'+id,'minus','Записать расход')+row('focus:'+id,'wallet','Финансы квартиры','Платежи и расходы')+row('schedule:'+id,'bell','Напоминания','Настроить в Telegram')+row('message','send','Сообщение жильцу')):'')+cta('docs','Создать документ')+summaryLease(f)+historyBlock(f)+cta('remove','Удалить квартиру',true)
+ if(tab===1&&f&&f.departure)h=b('tab:1','‹ Все квартиры','link')+cover(f)+section(short(f),'<span class="tag">Свободна</span>')+cta('arrive','Заселить нового жильца')+summaryLease(f)+cta('doc4:'+f.id,'Акт возврата квартиры',true)+historyBlock(f)+cta('restore','Отменить выезд',true)+cta('remove','Удалить квартиру',true)
  if(!tab){
  const expiring=units().filter(x=>!x.departure&&x.until&&(Date.parse(x.until)-Date.parse(isoToday()))<=30*86400000)
  const unpaid=D.flats.filter(x=>x.departure&&finalBalance(x)>0)
@@ -415,13 +465,13 @@ function render(){
  if(tab===4)h=line('Профиль')+group(item('Роль','Собственник')+item('Квартиры',units().length))+section('Хранение данных')+group(item('Режим',preview?'Без сохранения':'Telegram CloudStorage'))+sub('Тестовая версия. Используйте вымышленные данные.')+(D.demo?cta('clear','Убрать демоданные',true):'')
  const switcher='<div class="period">'+b('prev','‹ Назад')+b('month',new Date(month+'-01T12:00').toLocaleString('ru',{month:'long',year:'numeric'}))+b('next','Вперёд ›')+'</div>'
  if(tab===2)h=switcher+h
- if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.5')
+ if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.6')
  get('main').innerHTML=(D.demo?b('clear','Демо · убрать примеры','link')+'<br><br>':'')+h
  if(D.syncEnabled&&cloudMode){
  get('main').insertAdjacentHTML('beforeend','<small id="syncStatus" role="status"></small>')
  if(typeof syncPayments==='function')syncPayments().then(ok=>{if(ok&&get('#syncStatus'))get('#syncStatus').textContent='Бот получил статусы оплаты ✓'})
  }
- draw()
+ refreshBack();paintPhotos();draw()
 }
 const fresh=()=>({id:crypto.randomUUID(),start:month,logs:[],bills:{},rates:{},day:15,deposit:0})
 function edit(x=fresh()){
@@ -455,6 +505,83 @@ function meter(f){
  }
  const form=get('form');form.oninput=()=>calc(Object.fromEntries(new FormData(form)));form.oninput()
 }
+let trendIndex=5,dbPromise
+function imageDB(){
+ if(!dbPromise)dbPromise=new Promise((ok,fail)=>{
+ const req=indexedDB.open('domcontrol-covers',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+ req.onsuccess=()=>ok(req.result)
+ req.onerror=()=>fail(req.error)
+ })
+ return dbPromise
+}
+async function coverStore(key,blob){
+ const db=await imageDB()
+ return new Promise((ok,fail)=>{
+ const t=db.transaction('photos',blob===undefined?'readonly':'readwrite'),store=t.objectStore('photos')
+ const request=blob===undefined?store.get(key):blob===null?store.delete(key):store.put(blob,key)
+ t.oncomplete=()=>ok(request.result)
+ t.onabort=()=>fail(t.error)
+ })
+}
+function cover(f){
+ return '<div class="building cover" data-photo="'+esc(property(f))+'">'+art+b('photo',ic('camera')+' Фото квартиры','photoBtn')+'</div>'
+}
+function paintPhotos(){
+ for(const el of p.querySelectorAll('[data-photo]')){
+ coverStore(el.dataset.photo).then(blob=>{
+ if(!blob||!el.isConnected)return
+ const img=new Image(),src=URL.createObjectURL(blob)
+ img.onload=img.onerror=()=>URL.revokeObjectURL(src)
+ img.alt='';img.src=src;el.prepend(img)
+ }).catch(()=>{})
+ }
+}
+async function uploadPhoto(file,f){
+ const el=get('#photoInfo')
+ if(!file||!el)return
+ el.textContent='Подготавливаем фото…'
+ try{
+ if(!file.type.startsWith('image/')||file.size>25*1024*1024)throw Error()
+ const image=new Image(),url=URL.createObjectURL(file)
+ try{image.src=url;await image.decode()}finally{URL.revokeObjectURL(url)}
+ const canvas=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(image.width,image.height))
+ canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+ canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+ const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.84))
+ if(!blob)throw Error()
+ if(!el.isConnected)return
+ await coverStore(property(f),blob);render()
+ }catch{el.textContent='Не удалось сохранить. Выберите JPEG или PNG до 25 МБ и проверьте свободное место.'}
+}
+function photoPanel(f){
+ sheet('Фото квартиры',sub(short(f))+'<label class="cta">Выбрать фотографию<input type="file" id="photoPick" accept="image/*" hidden></label><p id="photoInfo" role="status">Фото хранится только на этом устройстве. После очистки данных приложения его потребуется добавить заново.</p>'+cta('erasePhoto','Удалить обложку',true))
+ get('#photoPick').onchange=e=>uploadPhoto(e.target.files[0],f)
+}
+function gallery(){
+ const apartments=units()
+ if(!apartments.length)return welcome()
+ return line('Квартиры',b('add','＋ Добавить','link'))+sub('Сданы '+apartments.filter(f=>!f.departure&&f.tenant).length+' · Свободны '+apartments.filter(f=>f.departure).length)+apartments.map((f,i)=>{
+ const state=f.departure?'Свободна':!f.tenant?'Жилец не указан':f.start>month?'С '+f.start:balance(f)>0?'К оплате '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'
+ return b('flat:'+f.id,'<span class="facade scene'+i%3+'" data-photo="'+esc(property(f))+'">'+art+'<span class="flag">'+state+'</span></span><span class="line caption"><span class="grow">'+short(f)+sub(f.departure?'Можно заселять':esc(f.tenant)||'Жилец не указан')+'</span><span class="end">'+rub(f.rent)+sub('в месяц')+'</span></span>','unitCard')
+ }).join('')
+}
+function welcome(){
+ return '<div class="welcome">'+hero('ДомКонтроль','Первая квартира','<span>Сроки, платежи и документы<br>в одном месте</span>')+section('С чего начать')+group(row('manual','house','Добавить вручную','Адрес, стоимость и день оплаты')+row('add','link','Из объявления Авито','Вставьте текст для заполнения полей'))+section('Попробовать без своих данных')+sub('Посмотрите три квартиры с примерами платежей. Примеры можно убрать в любой момент.')+cta('demo','Посмотреть на примере',true)+'</div>'
+}
+function trend(chosen){
+ const scope=chosen?occupants(chosen):D.flats
+ const values=Array.from({length:6},(_,i)=>{
+ const d=new Date(month+'-01T12:00');d.setMonth(d.getMonth()+i-5)
+ const m=ym(d),items=scope.flatMap(f=>f.logs.filter(l=>l.month===m))
+ return {name:d.toLocaleString('ru',{month:'short'}).replace('.',''),m,income:sum(items.filter(l=>l.type==='pay'),l=>l.value),cost:sum(items.filter(l=>l.type==='expense'),l=>l.value)}
+ })
+ const max=Math.max(1,...values.flatMap(v=>[v.income,v.cost]))
+ const bars=values.map((v,i)=>b('trend:'+i,'<span class="plot"><i style="height:'+100*v.income/max+'%"></i><i style="height:'+100*v.cost/max+'%"></i></span>'+v.name,'bucket'+(trendIndex===i?' picked':''))).join('')
+ const v=values[trendIndex]
+ return section('За шесть месяцев')+sub(chosen?'По квартире за все периоды найма':'По всем квартирам')+'<div class="graph"><div class="columns">'+bars+'</div><div class="line legend"><span>Поступления<strong>'+rub(v.income)+'</strong></span><span>Расходы<strong>'+rub(v.cost)+'</strong></span></div>'+item(v.m.split('-').reverse().join('.')+' · остаток',rub(money(v.income-v.cost)))+'</div>'
+}
+
 const property=f=>f.propertyId||f.id
 const units=()=>D.flats.filter(f=>!f.archived)
 const occupants=f=>D.flats.filter(x=>property(x)===property(f))
@@ -623,6 +750,10 @@ function doc(f,k){
 }
 function action(a){
  const [cmd,key]=a.split(':'),f=key?D.flats.find(x=>x.id===key):flat()
+ if(cmd==='photo')return photoPanel(f)
+ if(cmd==='erasePhoto')return sheet('Удалить фото с устройства?',sub('Карточка и расчёты останутся на месте.'),async()=>{try{await coverStore(property(f),null);render()}catch{alert('Не удалось удалить фото.')}},'Удалить фото')
+ if(cmd==='trend'){trendIndex=Number(key);return render()}
+ trendIndex=5
  if(cmd==='operation')return editEntry(key)
  if(cmd==='kind'){kind=key;return render()}
  if(cmd==='focus'){selectedFlat=key;kind='all';id='';tab=2;window.scrollTo(0,0);return render()}
@@ -633,7 +764,7 @@ function action(a){
  if(cmd==='restore')return sheet('Отменить выезд?',sub('Начисления возобновятся. Расчёт залога будет отменён. Напоминания нужно включить заново.'),()=>commit(()=>{const m=lastDay(f);if(f.departure.previous==null)delete f.rates[m];else f.rates[m]=f.departure.previous;delete f.departure}),'Возобновить наём')
  if(cmd==='final'){month=lastDay(f);tab=2;selectedFlat=f.id;kind='all';id='';window.scrollTo(0,0);return render()}
  if(cmd==='past')return sheet('История найма',summaryLease(f))
- if(cmd==='close'){modal.hidden=true;return}
+ if(cmd==='close'){modal.hidden=true;refreshBack();return}
  if(cmd==='tab'){window.scrollTo(0,0);tab=+key;id='';return render()}
  if(cmd==='flat'){tab=1;id=key;window.scrollTo(0,0);return render()}
  if(cmd==='prev'||cmd==='next'){
@@ -645,8 +776,23 @@ function action(a){
  
  if(cmd==='demo')return commit(()=>{
  D.demo=true;D.flats=addr.map((addr,i)=>({...fresh(),addr,tenant:tenant[i],info:'2 комнаты · 54 м²',rent:rent[i],deposit:rent[i],demo:true,logs:i?[{id:crypto.randomUUID(),type:'pay',month,value:rent[i],date:'Пример'}]:[]}))
+ D.flats.forEach((f,i)=>{
+ for(let offset=1;offset<=5;offset++){
+ const date=new Date(month+'-01T12:00')
+ date.setMonth(date.getMonth()-offset)
+ const m=ym(date)
+ f.start=m
+ const value=f.rent-(offset>3?3000:0)
+ f.rates[m]=value
+ f.logs.push({month:m,type:'pay',value,date:'Пример',id:crypto.randomUUID()})
+ if(i===offset%3)f.logs.push({month:m,type:'expense',value:[0,12500,3000,24500,5500,8900][offset],date:'Пример',note:'Обслуживание',id:crypto.randomUUID()})
+ }
  })
- if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. После синхронизации напоминания прекратятся.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:property(x)!==property(f));if(cmd==='clear')D.demo=false;id=''}),'Удалить')
+ })
+ if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. После синхронизации напоминания прекратятся.'),async()=>{
+ const removed=units().filter(x=>cmd==='clear'?x.demo:x===f).map(property)
+ if(await commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:property(x)!==property(f));if(cmd==='clear')D.demo=false;id=''}))await Promise.all(removed.map(k=>coverStore(k,null).catch(()=>{})))
+ },'Удалить')
  if(cmd==='edit')return edit(f)
  if(cmd==='add')return sheet('Добавить квартиру',cta('manual','Заполнить вручную',true)+section('Из объявления Авито')+inp('url','Ссылка для сохранения')+area('text','Вставьте текст объявления для заполнения полей'),v=>{
  const t=v.text
@@ -684,8 +830,8 @@ function action(a){
  payment(f,cmd==='pay')
 
 }
-p.onclick=e=>{const el=e.target.closest('button[data-a]');if(el&&!busy)action(el.dataset.a);else if(e.target===modal)modal.hidden=true}
-p.onchange=e=>{if(e.target.id==='objectFilter'){selectedFlat=e.target.value;kind='all';return render()}if(e.target.type==='checkbox')commit(()=>D.alerts=e.target.checked)}
+p.onclick=e=>{const el=e.target.closest('button[data-a]');if(el&&!busy)action(el.dataset.a);else if(e.target===modal&&!busy)action('close')}
+p.onchange=e=>{if(e.target.id==='objectFilter'){trendIndex=5;selectedFlat=e.target.value;kind='all';return render()}if(e.target.type==='checkbox')commit(()=>D.alerts=e.target.checked)}
 function offerDemo(){
  get('main').insertAdjacentHTML('beforeend',cta('offline','Открыть демо без сохранения',true))
  get('[data-a="offline"]').onclick=event=>{

@@ -292,8 +292,8 @@ function sheet(t,html,submit,label='Сохранить'){
 const inp=(n,t,v='',type='text',extra='')=>'<label>'+t+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+extra+'></label>'
 const num=(n,t,v,min=0)=>inp(n,t,v,'number','required inputmode="decimal" step=".01" min="'+min+'"')
 const area=(n,t,v='')=>'<label>'+t+'<textarea name="'+n+'">'+esc(v)+'</textarea></label>'
-const active=()=>D.flats.filter(f=>f.start<=month)
-const list=(fs,prefix='flat:')=>group(fs.map(f=>row(prefix+f.id,'building-2',short(f),esc(f.tenant)||'Без жильца',rub(due(f))+sub(f.start>month?'С '+f.start:balance(f)>0?'Осталось '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'))).join(''))
+const active=()=>D.flats.filter(f=>f.start<=month&&(!f.departure||month<=lastDay(f)))
+const list=(fs,prefix='flat:')=>group(fs.map(f=>prefix==='flat:'&&f.departure?row('flat:'+f.id,'house',short(f),'Выезд '+niceDate(f.departure.date),'Свободна'):row(prefix+f.id,'building-2',short(f),(f.archived?'Архив · ':'')+(esc(f.tenant)||'Без жильца'),rub(due(f))+sub(f.start>month?'С '+f.start:balance(f)>0?'Осталось '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'))).join(''))
 let selectedFlat='',kind='all'
 const expense=f=>sum(logs(f,'expense'),x=>x.value)
 function finance(){
@@ -301,8 +301,8 @@ function finance(){
  if(!chosen)selectedFlat=''
  const fs=active().filter(f=>!chosen||f===chosen)
  const income=sum(fs,paid),cost=sum(fs,expense)
- const filter='<select id="objectFilter" aria-label="Квартира"><option value="">Все квартиры</option>'+D.flats.map(f=>'<option value="'+esc(f.id)+'" '+(chosen===f?'selected':'')+'>'+short(f)+'</option>').join('')+'</select>'
- if(!fs.length)return filter+group(item(chosen?'Учёт начинается':'Нет квартир за этот месяц',chosen?.start||''))+(chosen?cta('startMonth','К началу учёта'):cta('add','Добавить квартиру'))
+ const filter='<select id="objectFilter" aria-label="Квартира"><option value="">Все квартиры</option>'+D.flats.map(f=>'<option value="'+esc(f.id)+'" '+(chosen===f?'selected':'')+' >'+labelFor(f)+'</option>').join('')+'</select>'
+ if(!fs.length)return filter+group(item(chosen?(chosen.departure&&month>lastDay(chosen)?'Последний месяц':'Учёт начинается'):'Нет квартир за этот месяц',chosen?.departure&&month>lastDay(chosen)?lastDay(chosen):chosen?.start||''))+(chosen?cta('startMonth','К периоду найма'):cta('add','Добавить квартиру'))
  const stats=hero('После расходов',rub(money(income-cost)),'<div class="cash"><div>Поступления<strong>'+rub(income)+'</strong></div><div>Расходы<strong>'+rub(cost)+'</strong></div></div>')
  const code=chosen?':'+chosen.id:''
  const control='<div class="line">'+cta('pay'+code,'＋ Платёж')+cta('expense'+code,'− Расход',true)+'</div>'
@@ -311,7 +311,7 @@ function finance(){
  const flats=chosen?section('Расчёт за месяц')+details(chosen):section('По квартирам')+group(fs.map(f=>{
  const rest=balance(f)
  const state=rest>0?'Осталось '+rub(rest):rest<0?'Аванс '+rub(-rest):'Оплачено'
- return row('focus:'+f.id,'building-2',short(f),state,rub(money(paid(f)-expense(f)))+sub('после расходов'),rest>0?'warm':'')
+ return row('focus:'+f.id,'building-2',labelFor(f),state,rub(money(paid(f)-expense(f)))+sub('после расходов'),rest>0?'warm':'')
  }).join(''))
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
@@ -396,19 +396,26 @@ function render(){
  let summary=hero('Получено за месяц',rub(got),'<div class="rail"><div style="width:'+Math.max(0,Math.min(100,(total-left)*100/(total||1)))+'%"></div></div><div class="line"><span>Начислено '+rub(total)+'</span><span>Осталось '+rub(left)+'</span></div>')
  let h=''
  if(!tab){
- const tasks=fs.filter(f=>balance(f)>0).sort((a,b)=>a.day-b.day)
- h='<div class="line intro"><div><small>'+D.flats.length+' '+new Intl.PluralRules('ru').select(D.flats.length).replace('one','объект').replace('few','объекта').replace('many','объектов')+' · '+month.split('-').reverse().join('.')+'</small><h2>Обзор</h2></div>'+b('schedule',ic('bell')+' Напоминания','role')+'</div>'+summary+'<div class="actions">'+[['pay','wallet','Платёж'],['meter','droplets','Счётчики'],['doc0','file-pen','Договор'],['add','plus','Объект']].map(([a,n,t])=>b(a,mark(n)+t)).join('')+'</div>'
- h+=!D.flats.length?'<div class="building">'+art+'</div>'+line('Первая квартира')+sub('Добавьте адрес и условия найма. Каждый месяц мы рассчитаем сумму к оплате.')+cta('add','Добавить квартиру')+cta('demo','Посмотреть на примере',true):
- (tasks.length?section('Ожидается оплата')+group(tasks.map(x=>row('pay:'+x.id,'banknote',short(x),deadline(x),rub(balance(x)),deadline(x).startsWith('Просрочено')?'overdue':'warm')).join('')):'')+section('Мои квартиры',b('tab:1','Все '+D.flats.length,'link'))+list(D.flats.slice(0,3))
+ const tasks=fs.filter(f=>!f.departure&&balance(f)>0).sort((a,b)=>a.day-b.day)
+ h='<div class="line intro"><div><small>'+units().length+' '+new Intl.PluralRules('ru').select(units().length).replace('one','объект').replace('few','объекта').replace('many','объектов')+' · '+month.split('-').reverse().join('.')+'</small><h2>Обзор</h2></div>'+b('schedule',ic('bell')+' Напоминания','role')+'</div>'+summary+'<div class="actions">'+[['pay','wallet','Платёж'],['meter','droplets','Счётчики'],['doc0','file-pen','Договор'],['add','plus','Объект']].map(([a,n,t])=>b(a,mark(n)+t)).join('')+'</div>'
+ h+=!units().length?'<div class="building">'+art+'</div>'+line('Первая квартира')+sub('Добавьте адрес и условия найма. Каждый месяц мы рассчитаем сумму к оплате.')+cta('add','Добавить квартиру')+cta('demo','Посмотреть на примере',true):
+ (tasks.length?section('Ожидается оплата')+group(tasks.map(x=>row('pay:'+x.id,'banknote',short(x),deadline(x),rub(balance(x)),deadline(x).startsWith('Просрочено')?'overdue':'warm')).join('')):'')+section('Мои квартиры',b('tab:1','Все '+units().length,'link'))+list(units().slice(0,3))
  }
- if(tab===1&&!f)h=line('Квартиры',b('add','＋ Добавить','link'))+'<div class="building">'+art+'</div>'+list(D.flats)+cta('add','Добавить квартиру')
- if(tab===1&&f)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),b('edit','Изменить','link'))+sub(esc(f.info))+group(item('Жилец',esc(f.tenant)||'—')+item('Наём до '+f.day+' числа',rub(money(due(f)-bill(f))))+item('Полученный залог',rub(f.deposit)))+(f.start<=month?details(f)+group(row('pay:'+id,'wallet','Внести платёж')+row('meter:'+id,'droplets','Коммунальные услуги','За месяц',rub(bill(f)))+row('expense:'+id,'minus','Записать расход')+row('focus:'+id,'wallet','Финансы квартиры','Платежи и расходы')+row('schedule:'+id,'bell','Напоминания','Настроить в Telegram')+row('message','send','Сообщение жильцу')):'')+cta('docs','Создать документ')+cta('remove','Удалить квартиру',true)
+ if(tab===1&&!f)h=line('Квартиры',b('add','＋ Добавить','link'))+'<div class="building">'+art+'</div>'+list(units())+cta('add','Добавить квартиру')
+ if(tab===1&&f&&!f.departure)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),b('edit','Изменить','link'))+sub(esc(f.info))+group(item('Жилец',esc(f.tenant)||'—')+item('Наём до '+f.day+' числа',rub(money(due(f)-bill(f))))+item('Полученный залог',rub(f.deposit)))+(f.start<=month?details(f)+group(row('pay:'+id,'wallet','Внести платёж')+row('meter:'+id,'droplets','Коммунальные услуги','За месяц',rub(bill(f)))+row('expense:'+id,'minus','Записать расход')+row('focus:'+id,'wallet','Финансы квартиры','Платежи и расходы')+row('schedule:'+id,'bell','Напоминания','Настроить в Telegram')+row('message','send','Сообщение жильцу')):'')+cta('docs','Создать документ')+summaryLease(f)+historyBlock(f)+cta('remove','Удалить квартиру',true)
+ if(tab===1&&f&&f.departure)h=b('tab:1','‹ Все квартиры','link')+'<div class="building">'+art+'</div>'+section(short(f),'<span class="tag">Свободна</span>')+cta('arrive','Заселить нового жильца')+summaryLease(f)+cta('doc4:'+f.id,'Акт возврата квартиры',true)+historyBlock(f)+cta('restore','Отменить выезд',true)+cta('remove','Удалить квартиру',true)
+ if(!tab){
+ const expiring=units().filter(x=>!x.departure&&x.until&&(Date.parse(x.until)-Date.parse(isoToday()))<=30*86400000)
+ const unpaid=D.flats.filter(x=>x.departure&&finalBalance(x)>0)
+ if(unpaid.length)h+=section('Долги после выезда')+group(unpaid.map(x=>row('final:'+x.id,'wallet',short(x),esc(x.tenant),rub(finalBalance(x)),'warm')).join(''))
+ if(expiring.length)h=section('Срок договора')+group(expiring.map(x=>row('flat:'+x.id,'calendar-days',short(x),(x.until<isoToday()?'Истёк ':'До ')+niceDate(x.until),'','warm')).join(''))+h
+ }
  if(tab===2)h=finance()
  if(tab===3)h=line('Документы')+'<div class="paperHero"><div class="stack">'+ic('file-pen')+'</div><small>ДОГОВОР  /  PDF</small><h3>Оформить наём</h3>'+b('doc0','Заполнить договор →','link')+'</div>'+section('Приложения и расчёты')+group(docs.slice(1).map((d,i)=>row('doc'+(i+1),'file-text',d,'','PDF')).join(''))+section('Перед подписанием')+sub('Это базовые заготовки. Проверьте условия и дополните текст вместе с юристом.')
- if(tab===4)h=line('Профиль')+group(item('Роль','Собственник')+item('Квартиры',D.flats.length))+section('Хранение данных')+group(item('Режим',preview?'Без сохранения':'Telegram CloudStorage'))+sub('Тестовая версия. Используйте вымышленные данные.')+(D.demo?cta('clear','Убрать демоданные',true):'')
+ if(tab===4)h=line('Профиль')+group(item('Роль','Собственник')+item('Квартиры',units().length))+section('Хранение данных')+group(item('Режим',preview?'Без сохранения':'Telegram CloudStorage'))+sub('Тестовая версия. Используйте вымышленные данные.')+(D.demo?cta('clear','Убрать демоданные',true):'')
  const switcher='<div class="period">'+b('prev','‹ Назад')+b('month',new Date(month+'-01T12:00').toLocaleString('ru',{month:'long',year:'numeric'}))+b('next','Вперёд ›')+'</div>'
  if(tab===2)h=switcher+h
- if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.4')
+ if(tab===4)h+=section('Telegram')+group(row('schedule','bell','Настроить напоминание','Выберите квартиру')+row('manage','calendar-days','Мои напоминания','Посмотреть или отключить в боте'))+section('Последняя запись')+group(item('Сохранение',preview?'Отключено':savedAt?new Date(savedAt).toLocaleString('ru'):'Нет данных'))+sub('ДомКонтроль · 1.5')
  get('main').innerHTML=(D.demo?b('clear','Демо · убрать примеры','link')+'<br><br>':'')+h
  if(D.syncEnabled&&cloudMode){
  get('main').insertAdjacentHTML('beforeend','<small id="syncStatus" role="status"></small>')
@@ -448,6 +455,71 @@ function meter(f){
  }
  const form=get('form');form.oninput=()=>calc(Object.fromEntries(new FormData(form)));form.oninput()
 }
+const property=f=>f.propertyId||f.id
+const units=()=>D.flats.filter(f=>!f.archived)
+const occupants=f=>D.flats.filter(x=>property(x)===property(f))
+const labelFor=f=>short(f)+(occupants(f).length>1?' · '+esc(f.tenant||f.start):'')
+const isoToday=()=>ym(now)+'-'+String(now.getDate()).padStart(2,'0')
+const niceDate=s=>s.split('-').reverse().join('.')
+const firstDay=f=>f.arrival||f.start+'-01'
+const lastDay=f=>f.departure?.date.slice(0,7)
+function finalBalance(f){
+ const end=lastDay(f)
+ if(!end)return 0
+ return money(carry(f,end)+f.rates[end]+(f.bills[end]?.total||0)-sum(f.logs.filter(l=>l.type==='pay'&&l.month===end),l=>l.value))
+}
+function summaryLease(f){
+ const d=f.departure
+ if(d){
+ const rest=finalBalance(f)
+ return section(esc(f.tenant)||'Жилец')+sub(niceDate(firstDay(f))+' — '+niceDate(d.date))+group(item('Залог',rub(f.deposit))+item('Удержания',rub(d.held))+(d.note?item('Причина',esc(d.note)):'')+item('К возврату из залога',rub(money(f.deposit-d.held)))+item(rest<0?'Переплата по найму':'Долг по найму',rub(Math.abs(rest))))+cta('final:'+f.id,'Расчёт за последний месяц',true)
+ }
+ return section('Условия найма')+group(item('Начало учёта',niceDate(firstDay(f)))+item('Договор до',f.until?niceDate(f.until):'Не указано')+row('renew','calendar-days','Указать срок или продлить')+row('leave','arrow-up-right','Оформить выезд','Рассчитать возврат залога'))
+}
+function historyBlock(f){
+ const prev=occupants(f).filter(x=>x.archived).reverse()
+ return prev.length?section('Предыдущие жильцы')+group(prev.map(x=>row('past:'+x.id,'user-round',esc(x.tenant)||'Без имени',niceDate(firstDay(x))+' — '+niceDate(x.departure.date))).join('')):''
+}
+function leave(f){
+ const min=firstDay(f)
+ if(min>isoToday())return alert('Период найма ещё не начался.')
+ const date=month===current||month<f.start||month>current?isoToday():month+'-'+new Date(...month.split('-').map(Number),0).getDate()
+ const fee=d=>f.rates[d.slice(0,7)]??f.rent
+ sheet('Выезд жильца',sub(short(f)+' · '+esc(f.tenant))+inp('date','Дата выезда',date,'date','required min="'+min+'" max="'+isoToday()+'"')+num('rent','Наём за последний месяц, ₽',fee(date))+sub('Если месяц неполный, укажите согласованную сумму.')+num('held','Удержать из залога, ₽',0)+inp('note','Причина удержания')+'<div class="forecast" aria-live="polite"></div>'+sub('Залог и долг считаются отдельно. После выезда новые начисления прекратятся. Запись не переводит деньги.'),v=>{
+ const m=v.date.slice(0,7)
+ if(f.logs.some(l=>l.month>m)||Object.keys(f.bills).some(k=>k>m))return alert('После этой даты есть операции или ЖКУ. Сначала проверьте их.')
+ if(+v.held>f.deposit||(+v.held&&!v.note.trim()))return alert('Проверьте сумму удержания и укажите причину.')
+ commit(()=>{
+ const previous=f.rates[m]??null
+ f.rates[m]=+v.rent
+ f.departure={previous,date:v.date,held:+v.held,note:v.note}
+ f.syncReminder=false;month=m
+ })
+ },'Подтвердить выезд')
+ const fields=get('form').elements
+ const refresh=()=>{
+ const m=fields.date.value.slice(0,7)
+ if(!m)return
+ const rest=money(carry(f,m)+Number(fields.rent.value)+(f.bills[m]?.total||0)-sum(f.logs.filter(l=>l.type==='pay'&&l.month===m),l=>l.value))
+ get('.forecast').textContent=+fields.held.value>f.deposit?'Удержание превышает залог':'Из залога к возврату '+rub(money(f.deposit-fields.held.value))+' · '+(rest<0?'Переплата ':'Долг ')+rub(Math.abs(rest))
+ }
+ fields.date.onchange=()=>{fields.rent.value=fee(fields.date.value);refresh()}
+ get('form').oninput=refresh;refresh()
+}
+function arrive(f){
+ const min=f.departure.date
+ sheet('Новое заселение',sub(short(f))+inp('tenant','Новый жилец','','text','required')+inp('date','Дата заселения',isoToday(),'date','required min="'+min+'" max="'+isoToday()+'"')+num('rent','Ставка в месяц, ₽',f.rent)+num('first','Наём за первый месяц, ₽',f.rent)+inp('day','День оплаты',f.day,'number','min=1 max=31 required')+num('deposit','Полученный залог, ₽',0)+sub('История прошлого жильца останется в карточке. Для нового жильца настройте напоминания отдельно.'),v=>{
+ if(!v.tenant.trim())return alert('Укажите жильца.')
+ commit(()=>{
+ const m=v.date.slice(0,7)
+ const x={...fresh(),tenant:v.tenant.trim(),arrival:v.date,propertyId:property(f),start:m,rent:+v.rent,deposit:+v.deposit,day:+v.day,addr:f.addr,url:f.url,info:f.info,inventory:f.inventory,demo:f.demo,rates:{[m]:+v.first}}
+ f.archived=true;D.flats.push(x);month=m;id=x.id;tab=1;window.scrollTo(0,0)
+ })
+ },'Заселить')
+ const inputs=get('form').elements
+ inputs.rent.oninput=()=>{inputs.first.value=inputs.rent.value}
+}
+
 function telegramLink(payload){
  const url='https://t.me/domcontrol_app_bot?start='+payload
  const sdk=window.Telegram?.WebApp
@@ -517,8 +589,8 @@ function editor(k,text){
  editor.oninput=()=>{get('#result').replaceChildren();const btn=get('form button[type=submit]');btn.hidden=false;btn.style.display=''}
 }
 function lease(f){
- const start=month+'-01'
- sheet('Договор найма',sub(short(f))+inp('owner','Наймодатель','', 'text','required')+inp('tenant','Наниматель',f.tenant,'text','required')+inp('city','Место заключения')+inp('date','Дата договора',ym(now)+'-'+String(now.getDate()).padStart(2,'0'),'date','required')+inp('from','Начало найма',start,'date','required')+inp('until','Последний день найма','','date','required')+num('rent','Плата в месяц, ₽',money(due(f)-bill(f)),0.01)+num('deposit','Обеспечительный платёж, ₽',f.deposit)+area('utility','Кто оплачивает ЖКУ')+area('extra','Дополнительные условия')+sub('Изменения здесь не влияют на начисления. Перед подписанием проверьте условия с юристом.'),v=>{
+ const start=firstDay(f)
+ sheet('Договор найма',sub(short(f))+inp('owner','Наймодатель','', 'text','required')+inp('tenant','Наниматель',f.tenant,'text','required')+inp('city','Место заключения')+inp('date','Дата договора',ym(now)+'-'+String(now.getDate()).padStart(2,'0'),'date','required')+inp('from','Начало найма',start,'date','required')+inp('until','Последний день найма',f.until||'','date','required')+num('rent','Плата в месяц, ₽',f.rent,0.01)+num('deposit','Обеспечительный платёж, ₽',f.deposit)+area('utility','Кто оплачивает ЖКУ')+area('extra','Дополнительные условия')+sub('Изменения здесь не влияют на начисления. Перед подписанием проверьте условия с юристом.'),v=>{
  if(v.until<v.from)return alert('Проверьте даты найма')
  const date=s=>s.split('-').reverse().join('.')
  editor(0,[
@@ -554,10 +626,16 @@ function action(a){
  if(cmd==='operation')return editEntry(key)
  if(cmd==='kind'){kind=key;return render()}
  if(cmd==='focus'){selectedFlat=key;kind='all';id='';tab=2;window.scrollTo(0,0);return render()}
- if(cmd==='startMonth'){month=D.flats.find(x=>x.id===selectedFlat).start;return render()}
+ if(cmd==='startMonth'){const target=D.flats.find(x=>x.id===selectedFlat);month=month>lastDay(target)?lastDay(target):target.start;return render()}
+ if(cmd==='renew')return sheet('Срок договора',sub(short(f))+inp('until','Последний день найма',f.until,'date','required min="'+firstDay(f)+'"')+sub('За 30 дней до окончания на главной появится напоминание. Начисления прекращаются после оформления выезда.'),v=>commit(()=>f.until=v.until))
+ if(cmd==='leave')return leave(f)
+ if(cmd==='arrive')return arrive(f)
+ if(cmd==='restore')return sheet('Отменить выезд?',sub('Начисления возобновятся. Расчёт залога будет отменён. Напоминания нужно включить заново.'),()=>commit(()=>{const m=lastDay(f);if(f.departure.previous==null)delete f.rates[m];else f.rates[m]=f.departure.previous;delete f.departure}),'Возобновить наём')
+ if(cmd==='final'){month=lastDay(f);tab=2;selectedFlat=f.id;kind='all';id='';window.scrollTo(0,0);return render()}
+ if(cmd==='past')return sheet('История найма',summaryLease(f))
  if(cmd==='close'){modal.hidden=true;return}
  if(cmd==='tab'){window.scrollTo(0,0);tab=+key;id='';return render()}
- if(cmd==='flat'){tab=1;id=key;return render()}
+ if(cmd==='flat'){tab=1;id=key;window.scrollTo(0,0);return render()}
  if(cmd==='prev'||cmd==='next'){
  const d=new Date(month+'-01T12:00')
  d.setMonth(d.getMonth()+(cmd==='prev'?-1:1))
@@ -568,7 +646,7 @@ function action(a){
  if(cmd==='demo')return commit(()=>{
  D.demo=true;D.flats=addr.map((addr,i)=>({...fresh(),addr,tenant:tenant[i],info:'2 комнаты · 54 м²',rent:rent[i],deposit:rent[i],demo:true,logs:i?[{id:crypto.randomUUID(),type:'pay',month,value:rent[i],date:'Пример'}]:[]}))
  })
- if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. После синхронизации напоминания прекратятся.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:x!==f);if(cmd==='clear')D.demo=false;id=''}),'Удалить')
+ if(cmd==='clear'||cmd==='remove')return sheet('Подтвердите удаление',sub(cmd==='clear'?'Будут удалены примеры и все операции по ним.':'Удалится история квартиры. После синхронизации напоминания прекратятся.'),()=>commit(()=>{D.flats=D.flats.filter(x=>cmd==='clear'?!x.demo:property(x)!==property(f));if(cmd==='clear')D.demo=false;id=''}),'Удалить')
  if(cmd==='edit')return edit(f)
  if(cmd==='add')return sheet('Добавить квартиру',cta('manual','Заполнить вручную',true)+section('Из объявления Авито')+inp('url','Ссылка для сохранения')+area('text','Вставьте текст объявления для заполнения полей'),v=>{
  const t=v.text
@@ -593,6 +671,11 @@ function action(a){
  const el=get('textarea')
  if(cmd==='share')return navigator.share({text:el.value}).catch(()=>{})
  el.select();document.execCommand('copy')?get('[data-a="copy"]').textContent='Скопировано':alert('Скопируйте выделенный текст');return
+ }
+ if(cmd==='schedule'&&!key){
+ const candidates=units().filter(x=>!x.departure)
+ if(candidates.length===1)return schedule(candidates[0])
+ return sheet('Напоминания',candidates.length?list(candidates,'schedule:'):sub('Сначала заселите жильца.'))
  }
  if(!key&&active().length===1)return action(cmd+':'+active()[0].id)
  if(!key)return sheet('Выберите квартиру',active().length?list(active(),cmd+':'):cta('add','Добавить квартиру'))

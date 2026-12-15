@@ -402,7 +402,29 @@ function finance(){
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
  const history=group(entries.map(({f,l})=>row('operation:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',esc(l.note)||short(f),(l.note?short(f)+' · ':'')+esc(l.date),(l.type==='pay'?'+':'−')+rub(l.value),l.type==='pay'?'':'warm')).join('')||item('Нет операций',''))
- return filter+stats+control+(chosen?'':monthlySummary)+flats+trend(chosen)+section('История операций',sub(entries.length))+filters+history
+ return filter+stats+control+(chosen?'':monthlySummary)+flats+trend(chosen)+section('История операций',sub(entries.length))+filters+history+
+ section('Отчёт за месяц')+group(row('financeExport','download','Скачать операции в CSV','По выбранной квартире или всему портфелю'))
+}
+function financeExport(){
+ const records=D.flats.filter(f=>!selectedFlat||f.id===selectedFlat)
+ const rows=[['Месяц','Квартира','Дата','Операция','Сумма, ₽','Комментарий']]
+ for(const f of records){
+  for(const entry of f.logs.filter(l=>l.month===month)){
+   const amount=(entry.type==='expense'?-entry.value:entry.value).toFixed(2).replace('.',',')
+   rows.push([month,f.addr,entry.date,entry.type==='expense'?'Расход':'Платёж',amount,entry.note])
+  }
+ }
+ if(rows.length===1)return sheet('Отчёт за месяц',sub('За выбранный месяц операций пока нет.'))
+ const cell=(value,index)=>{
+  let text=String(value??'')
+  if(index!==4&&/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text))text="'"+text
+  return '"'+text.replaceAll('"','""')+'"'
+ }
+ const file=new Blob(['\uFEFF',rows.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+ const url=URL.createObjectURL(file)
+ sheet('Отчёт за '+month,sub('Операций в файле: '+(rows.length-1))+'<a class="cta" download="ДомКонтроль-'+month+'.csv">Скачать CSV</a>')
+ get('a[download]').href=url
+ setTimeout(()=>URL.revokeObjectURL(url),300000)
 }
 function editEntry(key){
  const obj=D.flats.find(f=>f.logs.some(x=>x.id===key))
@@ -993,6 +1015,7 @@ function doc(f,k){
  return editor(k,[inventorySheet,receiptSheet,returnSheet][k-2](f),true)
 }
 function action(a){
+ if(a==='financeExport')return financeExport()
  if(/^blank[234]$/.test(a))return doc({},Number(a.at(-1)))
  if(a==='blankPack'||a==='blankLease')return editor(0,agreement(),true,a==='blankPack'&&handover())
  if(a==='blankAct')return editor(1,handover(),true)

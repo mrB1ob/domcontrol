@@ -329,14 +329,20 @@ async function api(data){
  await call('setItem','dk_head',next)
  version=next;savedAt=JSON.parse(next).stamp
 }
-async function commit(change){
+async function commit(change,{restoreBackup=false}={}){
  if(busy)return
  busy=true
  const before=structuredClone(D),oldTab=tab,oldId=id
  const btn=get('form button[type=submit]')
  const label=btn?.textContent
  if(btn){btn.disabled=true;btn.textContent='Сохраняем…'}
- try{change();await api(D);if(!preview&&!cloudMode)savedAt=Date.now();tg('web_app_trigger_haptic_feedback',{type:'notification',notification_type:'success'});render();return true}
+ try{
+ change()
+ if(!restoreBackup&&requiresPortfolioAccess(before.flats,D.flats)&&!await hasPortfolioAccess()){
+  D=before;id=oldId;tab=oldTab;render();portfolioOffer();return
+ }
+ await api(D);if(!preview&&!cloudMode)savedAt=Date.now();tg('web_app_trigger_haptic_feedback',{type:'notification',notification_type:'success'});render();return true
+ }
  catch(e){D=before;id=oldId;tab=oldTab;render();alert(e.message)}
  finally{busy=false;if(btn){btn.disabled=false;btn.textContent=label}}
 }
@@ -375,7 +381,7 @@ function finance(){
  const fs=active().filter(f=>!chosen||f===chosen)
  const income=sum(fs,paid),cost=sum(fs,expense)
  const filter='<select id="objectFilter" aria-label="Квартира"><option value="">Все квартиры</option>'+D.flats.map(f=>'<option value="'+esc(f.id)+'" '+(chosen===f?'selected':'')+' >'+labelFor(f)+'</option>').join('')+'</select>'
- if(!fs.length)return filter+group(item(chosen?(chosen.departure&&month>lastDay(chosen)?'Последний месяц':'Учёт начинается'):'Нет квартир за этот месяц',chosen?.departure&&month>lastDay(chosen)?lastDay(chosen):chosen?.start||''))+(chosen?cta('startMonth','К периоду аренды'):D.flats.length?'':cta('add','Добавить квартиру'))+trend(chosen)
+ if(!fs.length)return filter+group(item(chosen?(chosen.departure&&month>lastDay(chosen)?'Последний месяц':'Учёт начинается'):'Нет квартир за этот месяц',chosen?.departure&&month>lastDay(chosen)?lastDay(chosen):chosen?.start||''))+(chosen?cta('startMonth','К периоду аренды'):D.flats.length?'':cta('add','Добавить квартиру'))+trend(chosen)+(D.flats.length?exportOptions():'')
  const stats=hero('После расходов',rub(money(income-cost)),'<div class="cash"><div>Поступления<strong>'+rub(income)+'</strong></div><div>Расходы<strong>'+rub(cost)+'</strong></div></div>')
  const code=chosen?':'+chosen.id:''
  const control='<div class="line">'+cta('pay'+code,'＋ Платёж')+cta('expense'+code,'− Расход',true)+'</div>'
@@ -402,16 +408,18 @@ function finance(){
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
  const history=group(entries.map(({f,l})=>row('operation:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',esc(l.note)||short(f),(l.note?short(f)+' · ':'')+esc(l.date),(l.type==='pay'?'+':'−')+rub(l.value),l.type==='pay'?'':'warm')).join('')||item('Нет операций',''))
- return filter+stats+control+(chosen?'':monthlySummary)+flats+trend(chosen)+section('История операций',sub(entries.length))+filters+history+
- section('Отчёт за месяц')+group(row('financeExport','download','Скачать операции в CSV','По выбранной квартире или всему портфелю'))
+ return filter+stats+control+(chosen?'':monthlySummary)+flats+trend(chosen)+section('История операций',sub(entries.length))+filters+history+exportOptions()
 }
-function financeExport(){
+function exportOptions(){
+ return section('Выгрузка операций')+group(row('financeExport','download','CSV за месяц','По выбранной квартире или всему портфелю')+row('historyExport','download','CSV за всё время','Включая сохранённую историю')+row('proExport','calendar-days','Экспорт за период','ДомКонтроль Плюс'))
+}
+function financeExport(from=month,to=month){
  const records=D.flats.filter(f=>!selectedFlat||f.id===selectedFlat)
  const rows=[['Месяц','Квартира','Дата','Операция','Сумма, ₽','Комментарий']]
  for(const f of records){
-  for(const entry of f.logs.filter(l=>l.month===month)){
+  for(const entry of f.logs.filter(l=>l.month>=from&&l.month<=to)){
    const amount=(entry.type==='expense'?-entry.value:entry.value).toFixed(2).replace('.',',')
-   rows.push([month,f.addr,entry.date,entry.type==='expense'?'Расход':'Платёж',amount,entry.note])
+   rows.push([entry.month,f.addr,entry.date,entry.type==='expense'?'Расход':'Платёж',amount,entry.note])
   }
  }
  if(rows.length===1)return sheet('Отчёт за месяц',sub('За выбранный месяц операций пока нет.'))
@@ -422,7 +430,8 @@ function financeExport(){
  }
  const file=new Blob(['\uFEFF',rows.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  const url=URL.createObjectURL(file)
- sheet('Отчёт за '+month,sub('Операций в файле: '+(rows.length-1))+'<a class="cta" download="ДомКонтроль-'+month+'.csv">Скачать CSV</a>')
+ const period=!from?'всё время':from===to?from:from+' — '+to
+ sheet('Отчёт за '+period,sub('Операций в файле: '+(rows.length-1))+'<a class="cta" download="ДомКонтроль-'+month+'.csv">Скачать CSV</a>')
  get('a[download]').href=url
  setTimeout(()=>URL.revokeObjectURL(url),300000)
 }
@@ -481,18 +490,24 @@ async function pushStatus(){
  status('Передаём статусы оплаты…')
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12500)
  try{
+ const nonce=crypto.randomUUID()
+ const packet={nonce,stamp:savedAt,init,rows:D.flats.filter(f=>f.syncReminder&&!f.demo).map(paymentCalendar)}
+ const r=await bridgeRequest(host,'/sync',packet,controller.signal)
+ if(!r.ok||await r.text()!==nonce)throw Error()
+ status('Бот получил статусы оплаты ✓');return true
+ }catch{status('Бот не получил обновление · откройте через /start')}finally{clearTimeout(timer)}
+}
+
+async function bridgeRequest(host,path,packet,signal){
  const b64=a=>btoa(Array.from(new Uint8Array(a),x=>String.fromCharCode(x)).join(''))
  const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12))
  const nonce=crypto.randomUUID()
- const packet={nonce,stamp:savedAt,init,rows:D.flats.filter(f=>f.syncReminder&&!f.demo).map(paymentCalendar)}
+
  const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt'])
  const pub=await crypto.subtle.importKey('jwk',{"kty":"RSA","n":"9WDA87-BWnjNhTjXvEOn2b997SXGf0Xn-c0D5EqFPkXh1kQebEhB7gj1tFyHv6xJTXxc2uRrpaUMbQ1Y7IOcM5YnzQkZ7vOm6Sruj5De4aAonO6W3gP0SyD33-3RTKACK02QfiibVgC0NbCJY78u2EwTvp80urJH5WZZHq72lE-2Om_KiLlQLPF7oZQOo7F-d_9_xM0n2_kMOqTQelWEdQ94ercqPEEuDtYpC3qM7dtWULNvWWq3uoNSdmkKeAICJI5xHeNDVXQERusZ4i76G7RKjzYTI7TNH6XeCUUyVfU_GZbrwNTQEak_oc2IwpuQMnpOEe-2Au0FFrbCwswEeQ","e":"AQAB"},{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt'])
  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(packet)))
  const k=await crypto.subtle.encrypt('RSA-OAEP',pub,raw)
- const r=await fetch('https://'+host+'.app.lhr.life/sync',{method:'POST',signal:controller.signal,body:JSON.stringify([k,iv,enc].map(b64))})
- if(!r.ok||await r.text()!==nonce)throw Error()
- status('Бот получил статусы оплаты ✓');return true
- }catch{status('Бот не получил обновление · откройте через /start')}finally{clearTimeout(timer)}
+ return fetch('https://'+host+'.app.lhr.life'+path,{method:'POST',signal,body:JSON.stringify([k,iv,enc].map(b64))})
 }
 
 function render(){
@@ -535,6 +550,12 @@ function render(){
 }
 const fresh=()=>({id:crypto.randomUUID(),start:month,logs:[],bills:{},rates:{},day:15,deposit:0})
 function edit(x=fresh()){
+ if(!D.flats.includes(x)&&portfolioLimitApplies()&&freeProperty(D.flats)){
+  return hasPortfolioAccess().then(active=>active?editForm(x):portfolioOffer())
+ }
+ return editForm(x)
+}
+function editForm(x){
  sheet('Данные квартиры',inp('addr','Адрес',x.addr,'text','required')+inp('info','Комнаты, площадь, этаж',x.info)+inp('tenant','ФИО жильца',x.tenant)+num('rent','Арендная плата в месяц, ₽',x.rent)+inp('day','День оплаты',x.day,'number','min=1 max=31 required')+num('deposit','Полученный залог, ₽',x.deposit)+area('inventory','Имущество',x.inventory)+inp('url','Ссылка Авито',x.url)+sub('Учёт с '+x.start+'. Ставка меняется с выбранного месяца.'),v=>{
  if(!v.addr.trim()||month<x.start||month<current&&D.flats.includes(x))return alert('Укажите адрес. Менять условия можно с текущего месяца.')
  if(v.url&&D.flats.some(f=>f.id!==x.id&&f.url?.split('?')[0]===v.url.split('?')[0]))return alert('Эта ссылка уже добавлена')
@@ -661,7 +682,7 @@ function backupPanel(load){
    if(modal.hidden||!status.isConnected)return
    const flats=data.flats
    sheet('Заменить данные?',group(item('Дата копии',new Date(data.created).toLocaleString('ru'))+item('Квартиры',flats.filter(f=>!f.archived).length)+item('Операции',flats.reduce((n,f)=>n+f.logs.length,0)))+sub('Копия заменит все текущие квартиры и расчёты. Перед заменой сохраните отдельную копию текущих данных. Проверьте напоминания в боте.'+(preview?' В деморежиме изменения исчезнут после перезагрузки.':'')),async()=>{
-    if(await commit(()=>{D.flats=flats;D.demo=flats.some(f=>f.demo);D.syncEnabled=false;id='';tab=4})){
+    if(await commit(()=>{D.flats=flats;D.demo=flats.some(f=>f.demo);D.syncEnabled=false;id='';tab=4},{restoreBackup:true})){
      selectedFlat='';kind='all';trendIndex=5
      sheet('Данные восстановлены',sub('Синхронизация платежей отключена. Проверьте настройки напоминаний.'))
     }
@@ -1008,18 +1029,90 @@ function utilityReminder(f){
  telegramLink('u_'+f.id.replaceAll('-','').slice(0,10)+'_'+Number(v.day)+'_'+encoded)
  },'Подтвердить в Telegram')
 }
+async function proExport(){
+ if(preview||!cloudMode||typeof bridgeRequest!=='function')return sheet('ДомКонтроль Плюс',sub('Экспорт за период доступен собственникам в Telegram.'))
+ const host=new URLSearchParams(location.search).get('bridge')
+ if(!/^[a-z0-9-]{5,60}$/.test(host||''))return sheet('Экспорт за период',sub('Для проверки подписки откройте приложение через новый /start в боте.'))
+ sheet('Экспорт за период','<small role="status">Проверяем подписку…</small>')
+ const status=modal.querySelector('[role=status]')
+ try{
+  const result=await bridgeRequest(host,'/pro',{init},AbortSignal.timeout(10000))
+  if(!result.ok)throw Error()
+  const {active}=await result.json()
+  if(modal.hidden||!status.isConnected)return
+  if(!active){
+   sheet('ДомКонтроль Плюс',sub('Первые 30 дней бесплатно. Экспорт операций за произвольный период по квартире или всему портфелю. После пробного периода подписка стоит 149 Stars за 30 дней.')+
+    '<a class="cta" href="https://t.me/domcontrol_app_bot?start=pro" target="_blank" rel="noopener">Подписка в боте</a>')
+   return
+  }
+  sheet('Экспорт за период',inp('from','С месяца',month,'month','required')+inp('to','По месяц',month,'month','required'),v=>{
+   if(v.from>v.to)return alert('Укажите месяц окончания после начала периода.')
+   financeExport(v.from,v.to)
+  },'Подготовить CSV')
+ }catch{
+  if(status.isConnected)status.textContent='Не удалось проверить подписку. Откройте приложение через новый /start и повторите.'
+ }
+}
+
+function portfolioLimitApplies(){
+ return cloudMode&&!preview
+}
+function freeProperty(flats){
+ const first=flats.find(f=>!f.demo&&!f.archived)
+ return first?property(first):null
+}
+function requiresPortfolioAccess(before,after){
+ if(!portfolioLimitApplies())return false
+ const free=freeProperty(before)??freeProperty(after)
+ const prior=new Map(before.map(f=>[f.id,f]))
+ return after.some(f=>!f.demo&&property(f)!==free&&JSON.stringify(f)!==JSON.stringify(prior.get(f.id)))
+}
+let portfolioVerifiedUntil=0
+let portfolioCheck
+async function hasPortfolioAccess(){
+ if(!portfolioLimitApplies())return true
+ if(Date.now()<portfolioVerifiedUntil)return true
+ if(portfolioCheck)return portfolioCheck
+ const host=new URLSearchParams(location.search).get('bridge')
+ if(!/^[a-z0-9-]{5,60}$/.test(host||'')||typeof bridgeRequest!=='function')return false
+ portfolioCheck=(async()=>{
+  try{
+   const response=await bridgeRequest(host,'/pro',{init},AbortSignal.timeout(10000))
+   if(!response.ok)return false
+   const {active,expires}=await response.json()
+   if(active===true&&Number.isFinite(expires))portfolioVerifiedUntil=Math.min(expires*1000,Date.now()+60000)
+   return Date.now()<portfolioVerifiedUntil
+  }catch{return false}
+ })()
+ try{return await portfolioCheck}
+ finally{portfolioCheck=null}
+}
+function portfolioOffer(){
+ const first=units().find(f=>!f.demo)
+ sheet('ДомКонтроль Плюс',
+  sub('Одна квартира бесплатна'+(first?' — '+esc(first.addr):'')+'.')+
+  sub('Чтобы вести несколько квартир, попробуйте полный доступ на 30 дней. После пробного периода подписка стоит 149 Stars за 30 дней.')+
+  sub('Все квартиры и их история доступны для просмотра и выгрузки.')+
+  '<a class="cta" href="https://t.me/domcontrol_app_bot?start=pro" target="_blank" rel="noopener">Пробный период и подписка</a>')
+}
 
 function doc(f,k){
  if(k===0)return lease(f)
  if(k===1)return editor(1,handover(f),true)
  return editor(k,[inventorySheet,receiptSheet,returnSheet][k-2](f),true)
 }
-function action(a){
+function action(a,portfolioChecked=false){
+ if(a==='proExport')return proExport()
  if(a==='financeExport')return financeExport()
+ if(a==='historyExport')return financeExport('','9999-12')
  if(/^blank[234]$/.test(a))return doc({},Number(a.at(-1)))
  if(a==='blankPack'||a==='blankLease')return editor(0,agreement(),true,a==='blankPack'&&handover())
  if(a==='blankAct')return editor(1,handover(),true)
  const [cmd,key]=a.split(':'),f=key?D.flats.find(x=>x.id===key):flat()
+ if(!portfolioChecked&&f&&!f.demo&&portfolioLimitApplies()&&property(f)!==freeProperty(D.flats)&&
+    ['edit','renew','pay','expense','meter','meterReadings','meterReceipt','leave','arrive','restore','photo','erasePhoto','schedule','utilityReminder'].includes(cmd)){
+  return hasPortfolioAccess().then(active=>active?action(a,true):portfolioOffer())
+ }
  if(cmd==='utilityReminder'&&f)return utilityReminder(f)
  if(cmd==='meterReadings'&&f)return meterReadings(f)
  if(cmd==='meterReceipt'&&f)return meter(f,true)

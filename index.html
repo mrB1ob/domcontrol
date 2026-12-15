@@ -375,12 +375,21 @@ function finance(){
  const fs=active().filter(f=>!chosen||f===chosen)
  const income=sum(fs,paid),cost=sum(fs,expense)
  const filter='<select id="objectFilter" aria-label="Квартира"><option value="">Все квартиры</option>'+D.flats.map(f=>'<option value="'+esc(f.id)+'" '+(chosen===f?'selected':'')+' >'+labelFor(f)+'</option>').join('')+'</select>'
- if(!fs.length)return filter+group(item(chosen?(chosen.departure&&month>lastDay(chosen)?'Последний месяц':'Учёт начинается'):'Нет квартир за этот месяц',chosen?.departure&&month>lastDay(chosen)?lastDay(chosen):chosen?.start||''))+(chosen?cta('startMonth','К периоду аренды'):cta('add','Добавить квартиру'))
+ if(!fs.length)return filter+group(item(chosen?(chosen.departure&&month>lastDay(chosen)?'Последний месяц':'Учёт начинается'):'Нет квартир за этот месяц',chosen?.departure&&month>lastDay(chosen)?lastDay(chosen):chosen?.start||''))+(chosen?cta('startMonth','К периоду аренды'):D.flats.length?'':cta('add','Добавить квартиру'))+trend(chosen)
  const stats=hero('После расходов',rub(money(income-cost)),'<div class="cash"><div>Поступления<strong>'+rub(income)+'</strong></div><div>Расходы<strong>'+rub(cost)+'</strong></div></div>')
  const code=chosen?':'+chosen.id:''
  const control='<div class="line">'+cta('pay'+code,'＋ Платёж')+cta('expense'+code,'− Расход',true)+'</div>'
  const waiting=sum(fs,f=>Math.max(0,balance(f)))
  const credit=sum(fs,f=>Math.max(0,-balance(f)))
+ const utilities=sum(fs,bill)
+ const rent=sum(fs,f=>f.rates?.[month]??f.rent)
+ const priorDebt=sum(fs,f=>Math.max(0,carry(f,month)))
+ const priorCredit=sum(fs,f=>Math.max(0,-carry(f,month)))
+ const monthlySummary=section('Начисления за месяц')+group(
+ item('Арендная плата',rub(rent))+item('ЖКУ',rub(utilities))+item('Всего начислено',rub(money(rent+utilities)))+
+ (priorDebt?item('Долг на начало месяца',rub(priorDebt)):'')+
+ (priorCredit?item('Аванс на начало месяца',rub(priorCredit)):'')+
+ item('Осталось получить',rub(waiting))+(credit?item('Авансы жильцов',rub(credit)):''))
  const flats=chosen?section('Расчёт за месяц')+details(chosen):section('По квартирам')+group(fs.map(f=>{
  const rest=balance(f)
  const state=rest>0?'Осталось '+rub(rest):rest<0?'Аванс '+rub(-rest):'Оплачено'
@@ -389,7 +398,7 @@ function finance(){
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
  const history=group(entries.map(({f,l})=>row('operation:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',esc(l.note)||short(f),(l.note?short(f)+' · ':'')+esc(l.date),(l.type==='pay'?'+':'−')+rub(l.value),l.type==='pay'?'':'warm')).join('')||item('Нет операций',''))
- return filter+stats+control+(chosen?'':group(item('Осталось получить',rub(waiting))+(credit?item('Авансы жильцов',rub(credit)):'')))+trend(chosen)+flats+section('История операций',sub(entries.length))+filters+history
+ return filter+stats+control+(chosen?'':monthlySummary)+flats+trend(chosen)+section('История операций',sub(entries.length))+filters+history
 }
 function editEntry(key){
  const obj=D.flats.find(f=>f.logs.some(x=>x.id===key))
@@ -511,12 +520,26 @@ function edit(x=fresh()){
  })
  })
 }
-function meter(f){
- const prev=Object.keys(f.bills).filter(m=>m<month).sort().pop()
+function meter(f,receipt=false){
+ const old=f.bills[month]
+ if(!receipt&&old?.b0!==undefined)return meterReadings(f)
+ sheet('ЖКУ · '+month,sub('Введите итог из квитанции. Эта сумма войдёт в расчёт за месяц один раз.')+
+ num('total','Сумма по квитанции, ₽',old?.total??'')+
+ inp('note','Услуги или примечание',old?.note,'text','placeholder="Отопление, газ, вывоз мусора…" maxlength="200"')+
+ cta('meterReadings:'+f.id,'Рассчитать по счётчикам',true),v=>{
+ const total=Number(v.total)
+ if(!Number.isSafeInteger(Math.round(total*100))||total<0)return alert('Проверьте сумму.')
+ commit(()=>f.bills[month]={total,note:v.note.trim()})
+ })
+}
+function meterReadings(f){
+ const prev=Object.keys(f.bills).filter(m=>m<month&&f.bills[m]?.b0!==undefined).sort().pop()
  const old=f.bills[month]||{},base=f.bills[prev]||{}
  const services=['Холодная вода, м³','Горячая вода, м³','Электричество, кВт·ч']
  const html=services.map((t,i)=>section(t)+'<div class="line">'+num('a'+i,'Было',old['a'+i]??base['b'+i]??0)+num('b'+i,'Стало',old['b'+i]??base['b'+i]??0)+num('r'+i,'Тариф, ₽',old['r'+i]??base['r'+i]??0)+'</div>').join('')
- sheet('ЖКУ · '+month,html+num('extra','Фиксированные услуги, ₽',old.extra??0)+'<h3 id="calc"></h3>',v=>{
+ sheet('ЖКУ по счётчикам · '+month,sub('При сохранении расчёт заменит сумму ЖКУ за этот месяц.')+html+
+ num('extra','Сумма остальных услуг, ₽',old.extra??0)+inp('note','Какие услуги включены',old.note,'text','maxlength="200"')+
+ '<h3 id="calc"></h3>'+cta('meterReceipt:'+f.id,'Ввести итог из квитанции',true),v=>{
  const data=calc(v)
  if(data)commit(()=>f.bills[month]=data)
  })
@@ -563,7 +586,7 @@ function checkBackup(data){
   for(const [m,v] of Object.entries(f.rates))assert(date(m)&&amount(v))
   for(const [m,v] of Object.entries(f.bills)){
    assert(date(m)&&amount(v.total))
-   for(const [k,x] of Object.entries(v))assert(k==='parts'?Array.isArray(x)&&x.every(amount):['string','number'].includes(typeof x)&&amount(+x))
+   for(const [k,x] of Object.entries(v))assert(k==='note'?typeof x==='string'&&x.length<=200:k==='parts'?Array.isArray(x)&&x.every(amount):['string','number'].includes(typeof x)&&amount(+x))
   }
   if(f.departure){
    const d=f.departure
@@ -822,18 +845,29 @@ function makeFile(title,text,act=false){
 }
 function editor(k,text,quick=false,act=false){
   sheet(act?'Договор и акт':docs[k],sub(k===3?'Подписывает получатель после получения денег. Заполните сумму и дату вручную.':k===2?'Каждая строка списка станет отдельной позицией таблицы.':'Печатайте по экземпляру для каждой стороны. Пропуски заполните от руки до подписания.')+'<div id="result" role="status"></div><details '+(quick?'':'open')+'><summary>Изменить текст</summary>'+area('body',docs[k],text)+(act?area('act',docs[1],act):'')+'</details>',async v=>{
- if(!v.body.trim()||act&&!v.act.trim())return alert('Заполните текст документа.')
  const target=get('#result'),button=get('form button[type=submit]')
+ if(button.disabled)return
+ if(!v.body.trim()||act&&!v.act.trim()){
+ target.textContent='Заполните текст документа.'
+ return
+ }
+ target.textContent='Готовим PDF…'
  button.disabled=true;button.textContent='Готовим PDF…'
  try{
  const file=await makeFile(docs[k],v.body,v.act)
  if(!target.isConnected||get("textarea").value!==v.body||act&&get("[name=act]").value!==v.act)return
  const url=URL.createObjectURL(file)
- setTimeout(()=>URL.revokeObjectURL(url),300000)
+ // Keep the PDF available for as long as its download link is on screen.
+ const observer=new MutationObserver(()=>{
+ if(target.isConnected&&!modal.hidden&&target.querySelector('a[download]')?.href===url)return
+ observer.disconnect()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+ })
  target.innerHTML='<a class="cta" download="'+file.name+'" href="'+url+'">Скачать PDF · '+Math.ceil(file.size/1024)+' КБ</a>'
  const open=document.createElement('a')
  open.href=url;open.target='_blank';open.rel='noopener';open.className='cta alt';open.textContent='Открыть для печати'
  target.append(open)
+ observer.observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
  if(navigator.canShare?.({files:[file]})){
  const share=document.createElement('button');share.type='button';share.className='cta alt';share.textContent='Поделиться файлом'
  share.onclick=()=>navigator.share({files:[file]}).catch(()=>{})
@@ -946,6 +980,8 @@ function action(a){
  if(a==='blankPack'||a==='blankLease')return editor(0,agreement(),true,a==='blankPack'&&handover())
  if(a==='blankAct')return editor(1,handover(),true)
  const [cmd,key]=a.split(':'),f=key?D.flats.find(x=>x.id===key):flat()
+ if(cmd==='meterReadings'&&f)return meterReadings(f)
+ if(cmd==='meterReceipt'&&f)return meter(f,true)
  if(cmd==='backup'||cmd==='importBackup')return backupPanel(cmd==='importBackup')
  if(cmd==='photo')return photoPanel(f)
  if(cmd==='erasePhoto')return sheet('Удалить фото с устройства?',sub('Карточка и расчёты останутся на месте.'),async()=>{try{await coverStore(property(f),null);render()}catch{alert('Не удалось удалить фото.')}},'Удалить фото')

@@ -367,7 +367,7 @@ const num=(n,t,v,min=0)=>inp(n,t,v,'number','required inputmode="decimal" step="
 const area=(n,t,v='')=>'<label>'+t+'<textarea name="'+n+'">'+esc(v)+'</textarea></label>'
 const active=()=>D.flats.filter(f=>f.start<=month&&(!f.departure||month<=lastDay(f)))
 const list=(fs,prefix='flat:')=>group(fs.map(f=>prefix==='flat:'&&f.departure?row('flat:'+f.id,'house',short(f),'Выезд '+niceDate(f.departure.date),'Свободна'):row(prefix+f.id,'building-2',short(f),(f.archived?'Архив · ':'')+(esc(f.tenant)||'Без жильца'),rub(due(f))+sub(f.start>month?'С '+f.start:balance(f)>0?'Осталось '+rub(balance(f)):balance(f)<0?'Аванс '+rub(-balance(f)):'Оплачено'))).join(''))
-let selectedFlat='',kind='all'
+let selectedFlat='',kind='all',outstandingOnly=false
 const expense=f=>sum(logs(f,'expense'),x=>x.value)
 function finance(){
  const chosen=D.flats.find(f=>f.id===selectedFlat)
@@ -390,11 +390,15 @@ function finance(){
  (priorDebt?item('Долг на начало месяца',rub(priorDebt)):'')+
  (priorCredit?item('Аванс на начало месяца',rub(priorCredit)):'')+
  item('Осталось получить',rub(waiting))+(credit?item('Авансы жильцов',rub(credit)):''))
- const flats=chosen?section('Расчёт за месяц')+details(chosen):section('По квартирам')+group(fs.map(f=>{
+ const outstanding=fs.filter(f=>balance(f)>0)
+ const visibleFlats=outstandingOnly?outstanding:fs
+ const flatFilters='<div class="kinds">'+b('flatFilter:all','Все · '+fs.length,outstandingOnly?'':'picked')+
+ b('flatFilter:outstanding','К оплате · '+outstanding.length,outstandingOnly?'picked':'')+'</div>'
+ const flats=chosen?section('Расчёт за месяц')+details(chosen):section('По квартирам')+flatFilters+group(visibleFlats.map(f=>{
  const rest=balance(f)
- const state=rest>0?'Осталось '+rub(rest):rest<0?'Аванс '+rub(-rest):'Оплачено'
+ const state=rest>0?'Осталось '+rub(rest)+' · '+deadline(f):rest<0?'Аванс '+rub(-rest):'Оплачено'
  return row('focus:'+f.id,'building-2',labelFor(f),state,rub(money(paid(f)-expense(f)))+sub('после расходов'),rest>0?'warm':'')
- }).join(''))
+ }).join('')||item('Все платежи за месяц закрыты',''))
  const entries=fs.flatMap(f=>f.logs.filter(l=>l.month===month&&(kind==='all'||kind===l.type)).map(l=>({f,l}))).sort((a,b)=>(b.l.time||0)-(a.l.time||0))
  const filters='<div class="kinds">'+[['all','Все'],['pay','Платежи'],['expense','Расходы']].map(([key,title])=>b('kind:'+key,title,kind===key?'picked':'')).join('')+'</div>'
  const history=group(entries.map(({f,l})=>row('operation:'+l.id,l.type==='pay'?'arrow-down-left':'arrow-up-right',esc(l.note)||short(f),(l.note?short(f)+' · ':'')+esc(l.date),(l.type==='pay'?'+':'−')+rub(l.value),l.type==='pay'?'':'warm')).join('')||item('Нет операций',''))
@@ -526,7 +530,7 @@ function meter(f,receipt=false){
  sheet('ЖКУ · '+month,sub('Введите итог из квитанции. Эта сумма войдёт в расчёт за месяц один раз.')+
  num('total','Сумма по квитанции, ₽',old?.total??'')+
  inp('note','Услуги или примечание',old?.note,'text','placeholder="Отопление, газ, вывоз мусора…" maxlength="200"')+
- cta('meterReadings:'+f.id,'Рассчитать по счётчикам',true),v=>{
+ cta('meterReadings:'+f.id,'Рассчитать по счётчикам',true)+cta('utilityReminder:'+f.id,'Напоминание об оплате ЖКУ',true),v=>{
  const total=Number(v.total)
  if(!Number.isSafeInteger(Math.round(total*100))||total<0)return alert('Проверьте сумму.')
  commit(()=>f.bills[month]={total,note:v.note.trim()})
@@ -969,6 +973,19 @@ function inventoryGrid(lines){
 }
 
 
+function utilityReminder(f){
+ if(preview||f.demo||!cloudMode)return sheet('Оплата ЖКУ',sub('Напоминание доступно для своей квартиры в Telegram.'))
+ sheet('Напоминание об оплате ЖКУ',inp('label','Короткое название квартиры','Квартира '+(units().indexOf(f)+1),'text','maxlength="12" required')+
+ inp('day','До какого числа оплатить ЖКУ','','number','min="1" max="31" required')+
+ sub('Бот напомнит в личном чате за 3 дня и в день оплаты в 10:00 МСК. Время, паузу и отключение можно настроить в боте. Для отправки нужен работающий бот.')+
+ cta('manage','Мои напоминания в боте',true),v=>{
+ const label=v.label.trim()
+ const bytes=new TextEncoder().encode(label)
+ if(!label||bytes.length>30)return alert('Укажите короткое название.')
+ const encoded=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+ telegramLink('u_'+f.id.replaceAll('-','').slice(0,10)+'_'+Number(v.day)+'_'+encoded)
+ },'Подтвердить в Telegram')
+}
 
 function doc(f,k){
  if(k===0)return lease(f)
@@ -980,6 +997,7 @@ function action(a){
  if(a==='blankPack'||a==='blankLease')return editor(0,agreement(),true,a==='blankPack'&&handover())
  if(a==='blankAct')return editor(1,handover(),true)
  const [cmd,key]=a.split(':'),f=key?D.flats.find(x=>x.id===key):flat()
+ if(cmd==='utilityReminder'&&f)return utilityReminder(f)
  if(cmd==='meterReadings'&&f)return meterReadings(f)
  if(cmd==='meterReceipt'&&f)return meter(f,true)
  if(cmd==='backup'||cmd==='importBackup')return backupPanel(cmd==='importBackup')
@@ -989,6 +1007,7 @@ function action(a){
  trendIndex=5
  if(cmd==='operation')return editEntry(key)
  if(cmd==='kind'){kind=key;return render()}
+ if(cmd==='flatFilter'){outstandingOnly=key==='outstanding';return render()}
  if(cmd==='focus'){selectedFlat=key;kind='all';id='';tab=2;window.scrollTo(0,0);return render()}
  if(cmd==='startMonth'){const target=D.flats.find(x=>x.id===selectedFlat);month=month>lastDay(target)?lastDay(target):target.start;return render()}
  if(cmd==='renew')return sheet('Срок договора',sub(short(f))+inp('until','Последний день аренды',f.until,'date','required min="'+firstDay(f)+'"')+sub('За 30 дней до окончания на главной появится напоминание. Начисления прекращаются после оформления выезда.'),v=>commit(()=>f.until=v.until))
